@@ -3,6 +3,18 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
+
+  /* Altura da navbar (padding + logo + filete). Fica aqui porque a hero
+     precisa dela: hero + navbar têm que somar 90svh, para os 10% restantes
+     mostrarem a foto da seção seguinte já no primeiro quadro.
+     Se mudar o `py` ou o tamanho do logo na Navbar, atualize aqui. */
+  --navbar-h: 81px; /* py-5 (40) + h-10 (40) + 1 */
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --navbar-h: 97px; /* lg:py-6 (48) + lg:h-12 (48) + 1 */
+  }
 }
 
 @theme inline {
@@ -10,6 +22,8 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-condensed: var(--font-rockwell-condensed);
+  --font-condensed-light: var(--font-rockwell-condensed-light);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -23,4 +37,432 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+}
+
+/* Âncoras do menu param abaixo da navbar, e não escondidas atrás dela. */
+html {
+  scroll-padding-top: 100px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* ---- Navbar ----
+   Não é fixa: no topo da página ela ocupa o próprio espaço. Ao descer, sai de
+   cena; ao subir, volta grudada no topo — o `sticky` dá o encaixe e o
+   `data-oculta` (escrito pelo Motion.tsx) dá o esconde-esconde. */
+[data-navbar] {
+  transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  will-change: transform;
+}
+
+[data-navbar][data-oculta] {
+  transform: translateY(-101%);
+}
+
+/* Linha que corre sob o link no hover: entra pela esquerda, sai pela direita. */
+.link-nav {
+  position: relative;
+}
+
+.link-nav::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -6px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 0.45s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.link-nav:hover::after,
+.link-nav:focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+
+/* ---- Menu mobile ---- */
+.menu-mobile {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.4s ease,
+    visibility 0s linear 0.4s;
+}
+
+.menu-mobile.menu-aberto {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 0.4s ease,
+    visibility 0s;
+}
+
+@keyframes menu-linha-entra {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.menu-linha {
+  --i: 0;
+}
+
+.menu-aberto .menu-linha {
+  animation: menu-linha-entra 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--i) * 45ms + 120ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-navbar],
+  .menu-mobile {
+    transition-duration: 0.01s;
+  }
+  .menu-aberto .menu-linha {
+    animation: none;
+  }
+}
+
+/* ---- Cursor próprio ----
+   Ponto e anel em branco sob `mix-blend-mode: difference`: no fundo claro
+   saem pretos, sobre foto ou bloco preto saem brancos. Um só desenho serve
+   para o site inteiro, sem precisar saber o que está embaixo. */
+.cursor-proprio,
+.cursor-proprio * {
+  cursor: none !important;
+}
+
+/* Onde ainda se digita, o cursor do sistema faz falta. */
+.cursor-proprio input,
+.cursor-proprio textarea,
+.cursor-proprio [contenteditable] {
+  cursor: text !important;
+}
+
+.cursor-ponto,
+.cursor-anel {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9999;
+  border-radius: 9999px;
+  pointer-events: none;
+  mix-blend-mode: difference;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  will-change: translate;
+}
+
+.cursor-ponto[data-visivel],
+.cursor-anel[data-visivel] {
+  opacity: 1;
+}
+
+.cursor-ponto {
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  background: #fff;
+  transition:
+    opacity 0.25s ease,
+    scale 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cursor-anel {
+  width: 38px;
+  height: 38px;
+  margin: -19px 0 0 -19px;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  transition:
+    opacity 0.25s ease,
+    scale 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.4s ease;
+}
+
+/* Sobre link ou botão o anel abre e o ponto some dentro dele. */
+.cursor-anel[data-sobre] {
+  scale: 1.75;
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.cursor-anel[data-sobre] ~ .cursor-ponto {
+  scale: 0;
+}
+
+/* ---- Botões ----
+   Uma transição só para os estados de hover, para não brigar com as
+   utilidades `transition-*` do Tailwind espalhadas pelos componentes. */
+.btn {
+  transition:
+    opacity 0.35s ease,
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.35s ease,
+    color 0.35s ease;
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+}
+
+.btn:active {
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn:hover {
+    transform: none;
+  }
+}
+
+/* Barra de progresso do slider de destaques. */
+@keyframes preencher-barra {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide-track {
+    transition: none !important;
+  }
+}
+
+/* ---- Caixa da arte da hero (escudo + peça) ----
+   Medida só pela largura: a altura sempre sai do `aspect-ratio`, então o
+   escudo nunca distorce. O teto em `svh` dentro do `min()` é o que impede a
+   arte de estourar os 90svh da hero em telas baixas — travar por `height`
+   distorceria, travar por `max-height` não encolheria a largura junto. */
+.hero-arte {
+  --proporcao: calc(739 / 653);
+  aspect-ratio: 739 / 653;
+  width: min(70vw, calc(38svh * var(--proporcao)));
+}
+
+@media (min-width: 768px) {
+  .hero-arte {
+    width: min(56vw, calc(42svh * var(--proporcao)));
+  }
+}
+
+@media (min-width: 1024px) {
+  .hero-arte {
+    width: min(44vw, calc(58svh * var(--proporcao)));
+  }
+}
+
+/* ---- Peça em destaque no hero ----
+   Troca a cada 5s: a atual sai deslizando e a próxima entra deslizando.
+   No desktop o movimento é vertical; no mobile, horizontal. Parada, a peça
+   flutua como se estivesse em gravidade zero. */
+/* 100% (e não uma fração) para as duas peças se moverem juntas como uma
+   roleta: a que entra vem de fora da caixa enquanto a atual já saiu por
+   completo do outro lado — sem sobreposição no meio do caminho. */
+.hero-peca {
+  --entra: translateY(100%);
+  --sai: translateY(-100%);
+}
+
+@media (max-width: 767px) {
+  .hero-peca {
+    --entra: translateX(100%);
+    --sai: translateX(-100%);
+  }
+}
+
+@keyframes peca-entra {
+  from {
+    transform: var(--entra);
+  }
+  to {
+    transform: translate(0, 0);
+  }
+}
+
+@keyframes peca-sai {
+  from {
+    transform: translate(0, 0);
+  }
+  to {
+    transform: var(--sai);
+  }
+}
+
+@keyframes flutuar {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  25% {
+    transform: translate3d(0.8%, -2.6%, 0) rotate(1.1deg);
+  }
+  50% {
+    transform: translate3d(-0.9%, 1.4%, 0) rotate(-0.9deg);
+  }
+  75% {
+    transform: translate3d(1.2%, 2.2%, 0) rotate(0.5deg);
+  }
+}
+
+/* Mesma curva nas duas: elas viajam em bloco, mantendo a distância
+   constante entre si — é isso que dá a leitura de roleta. */
+.peca-entra {
+  animation: peca-entra 0.8s cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+
+.peca-sai {
+  animation: peca-sai 0.8s cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+
+.peca-flutua {
+  animation: flutuar 9s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .peca-entra,
+  .peca-sai,
+  .peca-flutua {
+    animation: none;
+  }
+  .peca-sai {
+    opacity: 0;
+  }
+}
+
+/* ---- Órbita de produtos (manifesto e preloader) ----
+   O anel gira; cada peça contra-gira para se manter de pé, como numa
+   órbita real. As peças entram uma a uma via `animation-delay`. */
+@keyframes orbitar {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes contra-orbitar {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+@keyframes surgir-peca {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* O anel se mede pelo próprio container (quadrado), não pela viewport:
+   assim o círculo é sempre um círculo, independente da tela.
+   Extensão = 2 x raio + peça = 95cqmin. */
+.orbita {
+  container-type: size;
+  --raio: 41cqmin;
+  --peca: 13cqmin;
+  /* No mobile o anel sangra na tela, então o texto ocupa uma fatia maior
+     da caixa para continuar legível. */
+  --texto: 54cqmin;
+  --corpo: 8cqmin;
+}
+
+@media (min-width: 640px) {
+  .orbita {
+    /* proporções do Figma: texto 394 e corpo 64 numa caixa de 960 */
+    --texto: 41cqmin;
+    --corpo: 6.7cqmin;
+  }
+}
+
+.orbita-anel {
+  animation: orbitar var(--giro, 44s) linear infinite;
+}
+
+.orbita-contra {
+  animation: contra-orbitar var(--giro, 44s) linear infinite;
+}
+
+.orbita-entrada {
+  opacity: 0;
+  animation: surgir-peca 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: var(--atraso, 0s);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orbita-anel,
+  .orbita-contra {
+    animation: none;
+  }
+  .orbita-entrada {
+    animation-duration: 0.01s;
+  }
+}
+
+/* Faixa infinita da galeria (o trilho é duplicado no componente). */
+@keyframes correr-galeria {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+/* Fator de escala da faixa: as fotos guardam as medidas exatas do Figma
+   (em px) e são multiplicadas por este número em cada breakpoint. */
+.galeria {
+  --escala: 0.42;
+}
+
+@media (min-width: 640px) {
+  .galeria {
+    --escala: 0.58;
+  }
+}
+
+@media (min-width: 1024px) {
+  .galeria {
+    --escala: 0.78;
+  }
+}
+
+@media (min-width: 1536px) {
+  .galeria {
+    --escala: 1;
+  }
+}
+
+.galeria-trilho {
+  animation: correr-galeria var(--dur, 60s) linear infinite;
+  /* Mantém a faixa numa camada própria: sem isso o navegador re-rasteriza
+     a cada mudança de velocidade e a imagem "pisca". */
+  will-change: transform;
+  backface-visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .galeria-trilho {
+    animation: none;
+  }
 }
