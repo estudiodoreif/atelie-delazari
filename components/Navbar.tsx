@@ -133,9 +133,11 @@ export default function Navbar() {
         }`}
       >
         <div className="flex items-start justify-between px-6 pb-10 pt-7 md:px-10">
-          <span className="menu-linha font-condensed-light text-sm tracking-[3px] text-black">
-            ATÊLIE DELAZARI
-          </span>
+          <img
+            src="/images/logo-horizontal.svg"
+            alt="Atêlie Delazari"
+            className="menu-linha h-7 w-auto"
+          />
 
           <button
             type="button"

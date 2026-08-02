@@ -144,22 +144,33 @@ export default function MonteSeuKit() {
                         />
                         {marcado && <circle cx="8" cy="8" r="3.33333" fill="black" />}
                       </svg>
-                      <span className="font-condensed-light text-xl leading-6 tracking-[2px] text-black lg:text-2xl">
+                      {/* Menor no mobile de propósito: nomes longos ("CAIXA COM
+                          TAMPA DESLIZANTE") quebravam em quatro linhas num card
+                          de 155px e comiam a área da foto. */}
+                      <span className="font-condensed-light text-base leading-5 tracking-[1px] text-black md:text-xl md:leading-6 md:tracking-[2px] lg:text-2xl">
                         {produto.nome.toUpperCase()}
                       </span>
                     </span>
 
-                    {/* A foto fica **depois** do título no fluxo (e não solta
-                        por cima dele): assim ela nunca sobe em cima do nome da
-                        peça, por maior que fique. Sangra nas laterais e ancora
-                        na base, como no protótipo. */}
+                    {/* A peça desce e sangra de leve pela base do card: a caixa
+                        da foto é um pouco mais alta que o espaço que sobra, e o
+                        `overflow-clip` do card corta o excedente. O corte é de
+                        propósito, mas discreto — o suficiente para a peça
+                        parecer apoiada na borda, sem decepá-la.
+
+                        Tudo aqui é ancorado no **topo** (`top-0`, `origin-top`,
+                        nenhuma escala a partir da base): assim o conteúdo só
+                        pode crescer para baixo, e é impossível a peça subir em
+                        cima do título ou do seletor, por maior que ela fique.
+                        Era daí que vinha o conflito no mobile, onde o card é
+                        mais baixo e a margem de erro, menor. */}
                     <span className="pointer-events-none relative -mx-4 -mb-4 block min-h-0 w-[calc(100%+2rem)] flex-1">
                       <img
                         src={produto.foto}
                         alt=""
                         loading="lazy"
                         decoding="async"
-                        className="absolute inset-0 size-full origin-bottom scale-[1.12] object-contain object-bottom transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.2]"
+                        className="absolute inset-x-0 top-0 h-[116%] w-full origin-top object-contain object-bottom transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.05] md:h-[112%] lg:h-[110%]"
                       />
                     </span>
                   </button>
