@@ -242,62 +242,76 @@ html {
 }
 
 /* ---- Caixa da arte da hero (escudo + peça) ----
-   Medida só pela largura: a altura sempre sai do `aspect-ratio`, então o
-   escudo nunca distorce. O teto em `svh` dentro do `min()` é o que impede a
-   arte de estourar os 90svh da hero em telas baixas — travar por `height`
-   distorceria, travar por `max-height` não encolheria a largura junto. */
+   A caixa **é** o escudo: mesma proporção do viewBox do SVG (576,83 x 649,05),
+   então ele preenche os quatro cantos sem esticar em nenhum eixo.
+   Medida só pela largura — a altura sempre sai do `aspect-ratio`. O teto em
+   `svh` dentro do `min()` impede a arte de estourar a hero em telas baixas;
+   travar por `height` distorceria, e `max-height` não encolheria a largura
+   junto. No mobile não há teto: lá a hero cresce com o conteúdo. */
 .hero-arte {
-  --proporcao: calc(739 / 653);
-  aspect-ratio: 739 / 653;
-  width: min(70vw, calc(38svh * var(--proporcao)));
+  --proporcao: calc(576.83 / 649.05);
+  aspect-ratio: 576.83 / 649.05;
+  width: 70vw;
 }
 
 @media (min-width: 768px) {
   .hero-arte {
-    width: min(56vw, calc(42svh * var(--proporcao)));
+    width: min(46vw, calc(52svh * var(--proporcao)));
   }
 }
 
 @media (min-width: 1024px) {
   .hero-arte {
-    width: min(44vw, calc(58svh * var(--proporcao)));
+    width: min(38vw, calc(64svh * var(--proporcao)));
   }
 }
 
 /* ---- Peça em destaque no hero ----
    Troca a cada 5s: a atual sai deslizando e a próxima entra deslizando.
    No desktop o movimento é vertical; no mobile, horizontal. Parada, a peça
-   flutua como se estivesse em gravidade zero. */
-/* 100% (e não uma fração) para as duas peças se moverem juntas como uma
-   roleta: a que entra vem de fora da caixa enquanto a atual já saiu por
-   completo do outro lado — sem sobreposição no meio do caminho. */
+   flutua como se estivesse em gravidade zero.
+
+   O deslocamento é parcial (62%) e casado com um fade: com 100% a peça
+   percorria a caixa inteira e era **cortada em linha reta** pela borda do
+   recorte, o que aparecia como um talho seco na madeira. Sumindo antes de
+   chegar na borda, a troca vira um encadeamento, não um corte. */
 .hero-peca {
-  --entra: translateY(100%);
-  --sai: translateY(-100%);
+  --entra: translateY(62%);
+  --sai: translateY(-62%);
 }
 
 @media (max-width: 767px) {
   .hero-peca {
-    --entra: translateX(100%);
-    --sai: translateX(-100%);
+    --entra: translateX(62%);
+    --sai: translateX(-62%);
   }
 }
 
 @keyframes peca-entra {
   from {
     transform: var(--entra);
+    opacity: 0;
+  }
+  55% {
+    opacity: 1;
   }
   to {
     transform: translate(0, 0);
+    opacity: 1;
   }
 }
 
 @keyframes peca-sai {
   from {
     transform: translate(0, 0);
+    opacity: 1;
+  }
+  45% {
+    opacity: 0;
   }
   to {
     transform: var(--sai);
+    opacity: 0;
   }
 }
 

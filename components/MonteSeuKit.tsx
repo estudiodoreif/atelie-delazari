@@ -117,10 +117,11 @@ export default function MonteSeuKit() {
                     role="checkbox"
                     aria-checked={marcado}
                     onClick={() => alternar(produto.nome)}
-                    /* No desktop a coluna do carrossel é estreita: com 3 cards
-                       cada um ficava fino demais e a peça sumia no meio do
-                       branco. Dois cards no `lg` devolvem largura à foto. */
-                    className={`group relative flex h-[300px] w-[calc(50%-0.5rem)] shrink-0 snap-start flex-col items-start gap-3 overflow-clip rounded-xl border p-4 text-left transition-colors duration-300 md:h-[380px] md:w-[calc(33.333%-0.667rem)] lg:h-[420px] lg:w-[calc(50%-0.5rem)] ${
+                    /* Três colunas, como no protótipo. O card é estreito, então
+                       quem fecha o vazio entre o título e a peça é a altura
+                       (mais baixa que a original de 497px) — não um aumento da
+                       foto, que só faria a peça engolir o título. */
+                    className={`group relative flex h-[300px] w-[calc(50%-0.5rem)] shrink-0 snap-start flex-col items-start gap-3 overflow-clip rounded-xl border p-4 text-left transition-colors duration-300 md:h-[340px] md:w-[calc(33.333%-0.667rem)] lg:h-[380px] ${
                       marcado
                         ? "border-black bg-black/[0.03]"
                         : "border-[#eaeaea] hover:border-black/30"
@@ -148,19 +149,17 @@ export default function MonteSeuKit() {
                       </span>
                     </span>
 
-                    {/* A foto ocupa o card inteiro (o título fica por cima, em
-                        z-10) e cresce a partir da base: com `object-contain`
-                        num card alto e estreito ela encolhia para caber e
-                        deixava um vazio entre o título e a peça. `origin-bottom`
-                        é o que faz o aumento subir, em vez de descer para fora
-                        do card. */}
-                    <span className="pointer-events-none absolute inset-0 block">
+                    {/* A foto fica **depois** do título no fluxo (e não solta
+                        por cima dele): assim ela nunca sobe em cima do nome da
+                        peça, por maior que fique. Sangra nas laterais e ancora
+                        na base, como no protótipo. */}
+                    <span className="pointer-events-none relative -mx-4 -mb-4 block min-h-0 w-[calc(100%+2rem)] flex-1">
                       <img
                         src={produto.foto}
                         alt=""
                         loading="lazy"
                         decoding="async"
-                        className="absolute inset-0 size-full origin-bottom scale-[1.45] object-contain object-bottom transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.55] md:scale-[1.35] md:group-hover:scale-[1.45]"
+                        className="absolute inset-0 size-full origin-bottom scale-[1.12] object-contain object-bottom transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.2]"
                       />
                     </span>
                   </button>

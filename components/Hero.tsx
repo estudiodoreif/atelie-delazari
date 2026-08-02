@@ -39,14 +39,17 @@ export default function Hero() {
   }, [anterior]);
 
   return (
-    /* 90svh (e não 100) para os 10% que sobram já anunciarem a foto da seção
-       seguinte. `sticky` porque é ela que fica parada enquanto a foto sobe
-       por cima — quem limita o alcance do sticky é o wrapper em page.tsx. */
+    /* No desktop a altura é fixa: 90svh (descontada a navbar) deixa os 10%
+       que sobram anunciarem a foto da seção seguinte. No mobile a altura é a
+       do conteúdo — empilhado, ele não caberia numa janela fixa sem apertar
+       tudo —, com respiro em cima e embaixo pelo `py`.
+       `sticky` porque é a hero que fica parada enquanto a foto sobe por cima;
+       quem limita o alcance do sticky é o wrapper em page.tsx. */
     <section
       id="topo"
-      className="sticky top-0 z-0 flex h-[calc(90svh-var(--navbar-h))] w-full items-center overflow-hidden bg-white"
+      className="sticky top-0 z-0 flex w-full items-center overflow-hidden bg-white lg:h-[calc(90svh-var(--navbar-h))]"
     >
-      <Container className="flex h-full flex-col items-center justify-center gap-6 py-6 md:gap-8 lg:flex-row lg:gap-16 lg:py-10">
+      <Container className="flex h-full flex-col items-center justify-center gap-10 py-12 md:gap-12 md:py-16 lg:flex-row lg:gap-16 lg:py-10">
         {/* Texto — centralizado no mobile, alinhado à esquerda a partir de lg */}
         <div className="flex w-full shrink-0 flex-col items-center gap-6 text-center lg:min-w-px lg:flex-1 lg:items-start lg:gap-12 lg:text-left">
           {/* Duas linhas fixas — a quebra é do desenho, não do acaso da
@@ -80,22 +83,21 @@ export default function Hero() {
           </div>
         </div>
 
-        {/* Escudo com a peça em destaque. A proporção vem do `.hero-arte`, em
-            globals.css. `overflow-hidden` contém o deslize de entrada/saída,
-            que senão vaza da tela no mobile. */}
-        <div
-          data-hero="arte"
-          className="hero-arte hero-peca relative shrink-0 overflow-hidden"
-        >
+        {/* Escudo com a peça em destaque. A caixa tem exatamente a proporção do
+            escudo (ver `.hero-arte` em globals.css), então ele preenche os
+            quatro cantos sem esticar em eixo nenhum. */}
+        <div data-hero="arte" className="hero-arte relative shrink-0">
           <img
             src="/images/escudo.svg"
             alt=""
             aria-hidden
-            className="absolute h-[79.6%] w-[78.06%]"
-            style={{ left: "11.13%", top: "2.34%" }}
+            className="absolute inset-0 h-full w-full"
           />
 
-          <div className="absolute inset-0">
+          {/* Camada das peças, maior que o escudo para a peça passar por cima
+              das bordas dele, como no protótipo. `overflow-hidden` contém o
+              deslize da troca, que senão vazaria para o texto ao lado. */}
+          <div className="hero-peca absolute -inset-x-[14%] -inset-y-[8%] overflow-hidden">
             {PECAS.map((peca, i) => {
               const ativo = i === indice;
               const saindo = i === anterior && !ativo;
@@ -114,7 +116,7 @@ export default function Hero() {
                       fetchPriority={i === 0 ? "high" : "auto"}
                       decoding="async"
                       draggable={false}
-                      className="size-full select-none object-contain p-[6%]"
+                      className="size-full select-none object-contain p-[16%]"
                     />
                   </div>
                 </div>
