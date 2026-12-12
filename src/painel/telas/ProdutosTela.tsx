@@ -123,7 +123,7 @@ export default function ProdutosTela({ produtos: iniciais }: { produtos: Produto
                 className="hidden flex-none items-center gap-2 text-[12px] text-[var(--ink-soft)] md:flex"
               >
                 <span className={`relative h-[18px] w-[30px] rounded-full transition-colors ${p.publicado ? "bg-[var(--foreground)]" : "bg-[var(--pill-hover)]"}`}>
-                  <span className={`absolute top-[2px] size-[14px] rounded-full bg-[var(--background)] transition-transform ${p.publicado ? "translate-x-[14px]" : "translate-x-[2px]"}`} />
+                  <span className={`absolute left-0 top-[2px] size-[14px] rounded-full bg-[var(--background)] transition-transform ${p.publicado ? "translate-x-[14px]" : "translate-x-[2px]"}`} />
                 </span>
                 <span className="w-12 text-left">{p.publicado ? "No site" : "Fora"}</span>
               </button>

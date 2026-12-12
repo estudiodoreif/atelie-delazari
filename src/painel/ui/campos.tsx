@@ -85,7 +85,7 @@ export function Opcao({ checked, onChange, label, dica }: { checked: boolean; on
   return (
     <button type="button" role="switch" aria-checked={checked} onClick={() => onChange(!checked)} className="flex items-start gap-3 text-left">
       <span className={`relative mt-0.5 h-[22px] w-[38px] flex-none rounded-full transition-colors ${checked ? "bg-[var(--foreground)]" : "bg-[var(--pill-hover)]"}`}>
-        <span className={`absolute top-[3px] size-4 rounded-full bg-[var(--background)] transition-transform ${checked ? "translate-x-[19px]" : "translate-x-[3px]"}`} />
+        <span className={`absolute left-0 top-[3px] size-4 rounded-full bg-[var(--background)] transition-transform ${checked ? "translate-x-[19px]" : "translate-x-[3px]"}`} />
       </span>
       <span className="flex flex-col">
         <span className="text-[14px]">{label}</span>
