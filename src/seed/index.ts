@@ -5,6 +5,9 @@
  * Pode rodar de novo: fotos são achadas pelo nome do arquivo e o resto pelo slug; o que existe é
  * atualizado, o que falta é criado. Atenção: volta esses registros ao conteúdo daqui, por cima do que
  * tiver sido editado no painel. Depois do lançamento, não rode contra a produção.
+ *
+ * No build do Vercel (`npm run ci`) roda com SEED_SE_VAZIO=1: só carrega num banco novo, sem nenhum
+ * usuário e nenhum produto. Depois que a conta do estúdio existe, nunca mais roda lá.
  */
 import path from "node:path";
 import config from "@payload-config";
@@ -13,6 +16,21 @@ import { categorias, depoimentos, loja, madeiras, produtos } from "./dados";
 
 const IMAGENS = path.resolve(process.cwd(), "public/images");
 const payload = await getPayload({ config });
+
+if (process.env.SEED_SE_VAZIO === "1") {
+  const [usuarios, itens] = await Promise.all([payload.count({ collection: "usuarios" }), payload.count({ collection: "produtos" })]);
+  if (usuarios.totalDocs || itens.totalDocs) {
+    console.log("Carga pulada: o banco já tem conteúdo.");
+    process.exit(0);
+  }
+}
+
+// Fora do banco local, as fotos precisam ir para o Vercel Blob; sem o token elas iriam para um disco que some.
+const local = /@(localhost|127\.0\.0\.1)[:/]/.test(process.env.DATABASE_URL ?? "");
+if (!local && !process.env.BLOB_READ_WRITE_TOKEN) {
+  console.error("Falta o BLOB_READ_WRITE_TOKEN: ligue o Blob ao projeto no Vercel antes da carga.");
+  process.exit(1);
+}
 
 async function foto(arquivo: string, alt = "") {
   const { docs } = await payload.find({ collection: "midia", where: { filename: { equals: arquivo } }, limit: 1, depth: 0 });
