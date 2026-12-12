@@ -94,6 +94,7 @@ export const PAINEL = {
         { label: "Calcular preço", href: "/painel/loja/preco", icon: "calculate", key: "r" },
         { label: "Imagens do site", href: "/painel/loja/imagens", icon: "photo_camera", key: "j" },
         { label: "Página de links", href: "/painel/loja/links", icon: "link", key: "k" },
+        { label: "Tratar fotos", href: "/painel/loja/fotos", icon: "edit", key: "u" },
       ],
     },
     {

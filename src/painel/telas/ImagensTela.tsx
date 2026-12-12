@@ -84,7 +84,6 @@ export default function ImagensTela({ inicial }: { inicial: ImagensDoSite }) {
                       <div style={molde ? { aspectRatio: `${molde.w} / ${molde.h}` } : undefined} className={molde ? "[&_button:first-child]:!aspect-auto [&_button:first-child]:h-full" : ""}>
                         <CampoFoto
                           transparente={s.recortada}
-                          tratar={s.recortada}
                           proporcao={proporcao || "h-full"}
                           alt={img.alt}
                           url={srcDa(img)}
@@ -123,7 +122,6 @@ function AdicionarFoto({ transparente, onAdd }: { transparente: boolean; onAdd: 
     <div key={chave} className="opacity-80 hover:opacity-100">
       <CampoFoto
         transparente={transparente}
-        tratar={transparente}
         alt=""
         url=""
         onChange={(f) => {

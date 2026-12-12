@@ -2,10 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import Icon from "@/painel/ui/Icon";
-import { BOTAO_CHEIO, BOTAO_VAZIO, Modal } from "@/painel/ui/Modal";
-import { enviarFoto } from "@/painel/acoes";
+import { BOTAO_CHEIO, BOTAO_VAZIO } from "@/painel/ui/Modal";
 import { tirarFundo, type Progresso } from "./recorte";
-import { AJUSTES_NEUTROS, carregarImagem, montar, novaTela, paraArquivo, telaDaImagem, type Ajustes } from "./tratar";
+import { AJUSTES_NEUTROS, LADO_MAIOR, carregarImagem, montar, novaTela, paraArquivo, telaDaImagem, type Ajustes } from "./tratar";
 
 const PREVIA_MAX = 900;
 
@@ -24,26 +23,14 @@ const TEXTO_PROGRESSO: Record<Progresso["etapa"], string> = {
 };
 
 /**
- * O editor de fotos das peças (12/12/2026): tirar o fundo, girar, endireitar e acertar luz, contraste, cor e
- * temperatura, vendo o resultado como vai ficar no site (no papel da marca). Salva no padrão das outras fotos:
- * recortada, justa, 900 px no lado maior. A original continua guardada na biblioteca de mídia.
+ * Tratar fotos (12/12/2026): uma ferramenta à parte, solta do cadastro. Tirar o fundo, girar, endireitar e
+ * acertar luz, contraste, cor e temperatura, vendo como fica no papel da marca; no fim, baixar ou mandar para o
+ * celular, e enviar onde quiser (no cadastro da peça, nas imagens do site, no Instagram). Nada vai para o
+ * servidor: o recorte roda no aparelho.
  */
-export default function EditorFoto({
-  aberto,
-  origem,
-  nome,
-  aoFechar,
-  aoSalvar,
-  aoEnviarOriginal,
-}: {
-  aberto: boolean;
-  origem: File | string | null;
-  nome: string;
-  aoFechar: () => void;
-  aoSalvar: (foto: { id: number; url: string }) => void;
-  /** Foto nova: dá para mandar como veio, sem tratar. */
-  aoEnviarOriginal?: () => void;
-}) {
+export default function EditorFoto({ arquivo, aoTrocar }: { arquivo: File; aoTrocar: () => void }) {
+  const origem = arquivo;
+  const nome = arquivo.name.replace(/\.[a-z0-9]+$/i, "");
   const [base, setBase] = useState<HTMLCanvasElement | null>(null);
   const [recortada, setRecortada] = useState<HTMLCanvasElement | null>(null);
   const [usarRecorte, setUsarRecorte] = useState(true);
@@ -52,12 +39,12 @@ export default function EditorFoto({
   const [progresso, setProgresso] = useState<Progresso | null>(null);
   const [erro, setErro] = useState<string>();
   const [salvando, setSalvando] = useState(false);
+  const [paraOSite, setParaOSite] = useState(true);
   const [medida, setMedida] = useState<string>("");
   const previa = useRef<HTMLCanvasElement>(null);
 
   // Abre a foto.
   useEffect(() => {
-    if (!aberto || !origem) return;
     let vivo = true;
     setBase(null);
     setRecortada(null);
@@ -69,7 +56,7 @@ export default function EditorFoto({
     return () => {
       vivo = false;
     };
-  }, [aberto, origem]);
+  }, [origem]);
 
   const atual = recortada && usarRecorte ? recortada : base;
 
@@ -84,13 +71,13 @@ export default function EditorFoto({
       tela.width = pronta.width;
       tela.height = pronta.height;
       tela.getContext("2d")!.drawImage(pronta, 0, 0);
-      const escala = Math.min(1, 900 / Math.max(pronta.width * (atual.width / pequena.current.c!.width), pronta.height * (atual.height / pequena.current.c!.height)));
+      const escala = Math.min(1, (paraOSite ? LADO_MAIOR : Infinity) / Math.max(pronta.width * (atual.width / pequena.current.c!.width), pronta.height * (atual.height / pequena.current.c!.height)));
       const w = Math.round(pronta.width * (atual.width / pequena.current.c!.width) * escala);
       const h = Math.round(pronta.height * (atual.height / pequena.current.c!.height) * escala);
       setMedida(`${w} × ${h} px`);
     });
     return () => cancelAnimationFrame(quadro);
-  }, [atual, ajustes, recortada]);
+  }, [atual, ajustes, recortada, paraOSite]);
 
   const recortar = async () => {
     if (!base) return;
@@ -108,19 +95,46 @@ export default function EditorFoto({
     }
   };
 
-  const salvar = async () => {
+  // O arquivo final, no tamanho escolhido.
+  const gerar = async () => {
+    const semFundo = atual === recortada;
+    const pronta = montar(atual!, ajustes, { recortada: semFundo, lado: paraOSite ? LADO_MAIOR : Infinity });
+    return paraArquivo(pronta, arquivo.name, { transparente: semFundo });
+  };
+
+  const baixar = async () => {
     if (!atual) return;
     setSalvando(true);
     setErro(undefined);
     try {
-      const pronta = montar(atual, ajustes, { recortada: atual === recortada });
-      const arquivo = await paraArquivo(pronta, typeof origem === "string" ? nome || "peca" : (origem?.name ?? nome));
-      const form = new FormData();
-      form.set("arquivo", arquivo);
-      form.set("alt", nome);
-      aoSalvar(await enviarFoto(form));
+      const pronto = await gerar();
+      const url = URL.createObjectURL(pronto);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = pronto.name;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 10_000);
     } catch (e) {
-      setErro(e instanceof Error ? e.message : "Não deu para salvar a foto.");
+      setErro(e instanceof Error ? e.message : "Não deu para gerar a foto.");
+    } finally {
+      setSalvando(false);
+    }
+  };
+
+  // No celular: a folha de compartilhar, que tem "Salvar imagem" (vai para as Fotos) e os apps.
+  const [podeCompartilhar, setPodeCompartilhar] = useState(false);
+  useEffect(() => {
+    const teste = new File([new Blob()], "x.png", { type: "image/png" });
+    setPodeCompartilhar(typeof navigator.canShare === "function" && navigator.canShare({ files: [teste] }) && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent));
+  }, []);
+  const compartilhar = async () => {
+    if (!atual) return;
+    setSalvando(true);
+    setErro(undefined);
+    try {
+      await navigator.share({ files: [await gerar()] });
+    } catch (e) {
+      if (!(e instanceof DOMException && e.name === "AbortError")) setErro("Não deu para compartilhar. Tente Baixar.");
     } finally {
       setSalvando(false);
     }
@@ -130,7 +144,7 @@ export default function EditorFoto({
   const ocupado = Boolean(progresso) || salvando;
 
   return (
-    <Modal aberto={aberto} aoFechar={ocupado ? () => undefined : aoFechar} fecharFora={false} titulo="Tratar a foto" largura="max-w-[980px]">
+    <div className="rounded-[16px] border border-[var(--line)] bg-[var(--raised)] p-4 sm:p-5">
       <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_280px]">
         <div>
           <div
@@ -214,19 +228,31 @@ export default function EditorFoto({
       </div>
 
       <div className="mt-5 flex flex-col-reverse gap-2 border-t border-[var(--line)] pt-4 sm:flex-row sm:items-center">
-        <button type="button" className={BOTAO_VAZIO} onClick={aoFechar} disabled={ocupado}>
-          Cancelar
+        <button type="button" className={BOTAO_VAZIO} onClick={aoTrocar} disabled={ocupado}>
+          Outra foto
         </button>
-        {aoEnviarOriginal ? (
-          <button type="button" className={`${BOTAO_VAZIO} sm:ml-auto`} onClick={aoEnviarOriginal} disabled={ocupado}>
-            Enviar sem tratar
+        <span className="flex gap-1 text-[12.5px] sm:ml-auto" role="group" aria-label="Tamanho">
+          {([true, false] as const).map((site) => (
+            <button
+              key={String(site)}
+              type="button"
+              onClick={() => setParaOSite(site)}
+              className={`rounded-full px-2.5 py-1 ${paraOSite === site ? "bg-[var(--pill)] text-[var(--foreground)]" : "text-[var(--ink-faint)] hover:text-[var(--foreground)]"}`}
+            >
+              {site ? "Para o site (900 px)" : "Tamanho original"}
+            </button>
+          ))}
+        </span>
+        {podeCompartilhar ? (
+          <button type="button" className={BOTAO_VAZIO} onClick={compartilhar} disabled={!atual || ocupado}>
+            Salvar no celular
           </button>
         ) : null}
-        <button type="button" className={`${BOTAO_CHEIO} ${aoEnviarOriginal ? "" : "sm:ml-auto"}`} onClick={salvar} disabled={!atual || ocupado}>
-          {salvando ? "Salvando…" : "Usar esta foto"}
+        <button type="button" className={BOTAO_CHEIO} onClick={baixar} disabled={!atual || ocupado}>
+          <Icon name="download" className="size-4" /> {salvando ? "Gerando…" : "Baixar"}
         </button>
       </div>
-    </Modal>
+    </div>
   );
 }
 

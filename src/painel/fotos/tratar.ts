@@ -128,19 +128,20 @@ function noTamanho(c: HTMLCanvasElement, lado = LADO_MAIOR) {
 }
 
 /** Tudo junto: a foto (já recortada ou não), girada, ajustada, aparada e no tamanho do site. */
-export function montar(base: HTMLCanvasElement, a: Ajustes, { recortada }: { recortada: boolean }) {
+export function montar(base: HTMLCanvasElement, a: Ajustes, { recortada, lado = LADO_MAIOR }: { recortada: boolean; lado?: number }) {
   let c = girar(base, a.quartos, a.angulo);
   ajustarCores(c, a);
   if (recortada) c = aparar(c);
-  return noTamanho(c);
+  return noTamanho(c, lado);
 }
 
 /** O arquivo para enviar: WebP com transparência; onde o navegador não gera WebP (Safari), PNG. */
-export async function paraArquivo(c: HTMLCanvasElement, nome: string): Promise<File> {
-  const blob = await new Promise<Blob | null>((r) => c.toBlob(r, "image/webp", 0.9));
-  const final = blob && blob.type === "image/webp" ? blob : await new Promise<Blob | null>((r) => c.toBlob(r, "image/png"));
+export async function paraArquivo(c: HTMLCanvasElement, nome: string, { transparente = true }: { transparente?: boolean } = {}): Promise<File> {
+  // Com o fundo, JPG (abre em qualquer lugar e é leve); sem o fundo, WebP ou PNG, que guardam a transparência.
+  const blob = transparente ? await new Promise<Blob | null>((r) => c.toBlob(r, "image/webp", 0.9)) : await new Promise<Blob | null>((r) => c.toBlob(r, "image/jpeg", 0.92));
+  const final = blob && (blob.type === "image/webp" || blob.type === "image/jpeg") ? blob : await new Promise<Blob | null>((r) => c.toBlob(r, "image/png"));
   if (!final) throw new Error("Não deu para gerar a imagem.");
-  const ext = final.type === "image/webp" ? "webp" : "png";
+  const ext = final.type === "image/webp" ? "webp" : final.type === "image/jpeg" ? "jpg" : "png";
   const base = nome.replace(/\.[a-z0-9]+$/i, "").replace(/[^a-z0-9-]+/gi, "-").replace(/^-|-$/g, "").toLowerCase() || "peca";
   return new File([final], `${base}-tratada.${ext}`, { type: final.type });
 }

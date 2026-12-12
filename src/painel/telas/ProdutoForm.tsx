@@ -265,7 +265,7 @@ export default function ProdutoForm({ inicial, opcoes }: { inicial: ProdutoInici
           <Cartao titulo="Fotos e vitrine">
             <div className="grid gap-5 sm:grid-cols-2">
               <Campo label="Foto principal" dica="PNG ou WebP com fundo transparente: o card é branco e mostra a peça inteira.">
-                <CampoFoto transparente tratar alt={p.nome} url={p.fotoUrl} onChange={(f) => set({ foto: f?.id ?? null, fotoUrl: f?.url ?? "" })} />
+                <CampoFoto transparente alt={p.nome} url={p.fotoUrl} onChange={(f) => set({ foto: f?.id ?? null, fotoUrl: f?.url ?? "" })} />
               </Campo>
               <div className="flex flex-col gap-5">
                 <Opcao checked={p.publicado} onChange={(publicado) => set({ publicado })} label="Publicado" dica="Desligado, a peça fica guardada como rascunho." />
