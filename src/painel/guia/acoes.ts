@@ -52,6 +52,11 @@ export async function marcarLicao(id: string): Promise<void> {
 }
 
 /** Recomeça tudo (⌘K, "Recomeçar o guia"): as boas-vindas voltam e as dicas aparecem de novo. */
+/** Volta a mostrar a lista de primeiros passos no Hoje (depois de "Esconder a lista"). */
+export async function mostrarPassos(): Promise<Guia> {
+  return salvarGuia({ passosDispensados: false });
+}
+
 export async function recomecarGuia(): Promise<Guia> {
   const { payload, user, guia } = await eu();
   const novo: Guia = { metaCasa: guia.metaCasa, passos: guia.passos, licoes: guia.licoes };

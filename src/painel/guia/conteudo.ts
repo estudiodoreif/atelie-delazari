@@ -85,9 +85,10 @@ export type PassoDaDica = { alvo?: string; titulo: string; texto: string };
 export type Dica = { chave: string; passos: PassoDaDica[] };
 
 /** Uma dica por tela, na primeira visita. A chave é o endereço; a mais longa que combina vence. */
-export const DICAS: { endereco: string; exato?: boolean; dica: Dica }[] = [
+export const DICAS: { endereco: string; nome: string; exato?: boolean; dica: Dica }[] = [
   {
     endereco: "/painel",
+    nome: "Hoje",
     exato: true,
     dica: {
       chave: "hoje",
@@ -100,6 +101,7 @@ export const DICAS: { endereco: string; exato?: boolean; dica: Dica }[] = [
   },
   {
     endereco: "/painel/loja",
+    nome: "Loja",
     exato: true,
     dica: {
       chave: "loja",
@@ -113,6 +115,7 @@ export const DICAS: { endereco: string; exato?: boolean; dica: Dica }[] = [
   },
   {
     endereco: "/painel/pedidos",
+    nome: "Pedidos",
     exato: true,
     dica: {
       chave: "pedidos",
@@ -125,6 +128,7 @@ export const DICAS: { endereco: string; exato?: boolean; dica: Dica }[] = [
   },
   {
     endereco: "/painel/clientes",
+    nome: "Clientes",
     exato: true,
     dica: {
       chave: "clientes",
@@ -135,6 +139,7 @@ export const DICAS: { endereco: string; exato?: boolean; dica: Dica }[] = [
   },
   {
     endereco: "/painel/dinheiro",
+    nome: "Finanças: início",
     exato: true,
     dica: {
       chave: "financas",
@@ -148,6 +153,7 @@ export const DICAS: { endereco: string; exato?: boolean; dica: Dica }[] = [
   },
   {
     endereco: "/painel/dinheiro/meses",
+    nome: "Finanças: meses",
     dica: {
       chave: "meses",
       passos: [
@@ -157,6 +163,7 @@ export const DICAS: { endereco: string; exato?: boolean; dica: Dica }[] = [
   },
   {
     endereco: "/painel/dinheiro/investimentos",
+    nome: "Investimentos",
     dica: {
       chave: "investimentos",
       passos: [
@@ -167,6 +174,7 @@ export const DICAS: { endereco: string; exato?: boolean; dica: Dica }[] = [
   },
   {
     endereco: "/painel/dinheiro/categorias",
+    nome: "Categorias",
     dica: {
       chave: "categorias",
       passos: [{ titulo: "Do ateliê ou da casa", texto: "Cada categoria tem um lado. Toque em Ateliê ou Casa para trocar. É assim que o Início separa os dois." }],
@@ -174,6 +182,7 @@ export const DICAS: { endereco: string; exato?: boolean; dica: Dica }[] = [
   },
   {
     endereco: "/painel/dinheiro/aprender",
+    nome: "Aprender",
     exato: true,
     dica: {
       chave: "aprender",

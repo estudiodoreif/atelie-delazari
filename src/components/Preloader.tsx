@@ -1,16 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import OrbitaProdutos from "./OrbitaProdutos";
+import OrbitaProdutos, { PECAS_DA_ORBITA } from "./OrbitaProdutos";
 import { marcarPronto } from "@/lib/preloader";
 
-/** Peças do anel: precisam estar prontas antes de mostrar o preloader animado. */
-const PECAS_ORBITA = Array.from(
-  { length: 10 },
-  (_, i) => `/images/o-${i + 1}.webp`,
-);
 
-export default function Preloader() {
+/** As peças do anel precisam estar prontas antes de mostrar o preloader animado. */
+export default function Preloader({ orbita }: { orbita?: string[] }) {
+  const PECAS_ORBITA = orbita?.length ? orbita : PECAS_DA_ORBITA;
   const [progresso, setProgresso] = useState(0);
   const [saindo, setSaindo] = useState(false);
   const [oculto, setOculto] = useState(false);
@@ -84,7 +81,7 @@ export default function Preloader() {
         saindo ? "-translate-y-full" : "translate-y-0"
       }`}
     >
-      <OrbitaProdutos giro="28s" prioridade>
+      <OrbitaProdutos giro="28s" prioridade pecas={PECAS_ORBITA}>
         <span className="font-condensed-light text-[16cqmin] leading-none tracking-[-2px] text-black tabular-nums">
           {progresso} <span className="text-[0.55em]">%</span>
         </span>

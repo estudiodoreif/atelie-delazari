@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import NotesTree from "@/painel/notas/NotesTree";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { AMBIENTES, ambienteDe, secaoExata, TODAS_AS_SECOES, AMBIENTE_ACTION } from "@/painel/ui/ambientes";
+import { AMBIENTES, ambienteDe, secaoExata, TODAS_AS_SECOES, AMBIENTE_ACTION, TROCAR_TEMA, paginaSolta } from "@/painel/ui/ambientes";
 import { PAINEL } from "@/painel/painel.config";
 import CommandPalette from "@/painel/ui/CommandPalette";
 import { STUDIO_CHANGED } from "@/painel/ui/events";
@@ -130,7 +131,7 @@ function Sidebar({ summary, email, nome, collapsed, theme, onSearch, onTheme, on
 
       <nav aria-label="Lugares" className={`mt-5 flex flex-col gap-0.5 ${collapsed ? "items-center" : ""}`}>
         {AMBIENTES.map((place) => {
-          const active = place.id === current.id;
+          const active = place.id === current.id && !paginaSolta(pathname);
           const count = placeCount(place.id, summary);
           return (
             <Link
@@ -164,7 +165,7 @@ function Sidebar({ summary, email, nome, collapsed, theme, onSearch, onTheme, on
         })}
       </nav>
 
-      <div className="flex-1" />
+      {collapsed ? <div className="flex-1" /> : <NotesTree notes={summary.notes} onNavigate={onClose} />}
 
       <div className={`flex flex-col gap-1 pt-4 ${collapsed ? "items-center" : ""}`}>
         {onToggle && collapsed ? (
@@ -189,19 +190,28 @@ function Sidebar({ summary, email, nome, collapsed, theme, onSearch, onTheme, on
           {collapsed ? null : theme === "light" ? "Tema escuro" : "Tema claro"}
         </button>
         <div className={`mt-2 flex items-center gap-2.5 border-t border-[var(--line-soft)] pt-3 ${collapsed ? "flex-col" : "px-1"}`}>
-          <span
-            aria-hidden="true"
-            title={email}
-            className="flex size-8 flex-none items-center justify-center rounded-full bg-[var(--hover)] text-[12px] font-semibold text-[var(--foreground)]"
+          <Link
+            href="/painel/conta"
+            onClick={onClose}
+            title="Sua conta"
+            data-tour="conta"
+            className={`flex min-w-0 items-center gap-2.5 rounded-[10px] p-0.5 hover:bg-[var(--pill)] ${collapsed ? "" : "flex-1 pr-2"}`}
           >
-            {(nome || email).slice(0, 2).toUpperCase()}
-          </span>
-          {collapsed ? null : (
-            <span className="flex min-w-0 flex-1 flex-col leading-tight">
-              <span className="truncate text-[13.5px] font-medium">{nome || PAINEL.marca.nome}</span>
-              <span className="truncate text-[12px] text-[var(--ink-faint)]">{email}</span>
+            <span
+              aria-hidden="true"
+              className="flex size-8 flex-none items-center justify-center rounded-full bg-[var(--hover)] text-[12px] font-semibold text-[var(--foreground)]"
+            >
+              {(nome || email).slice(0, 2).toUpperCase()}
             </span>
-          )}
+            {collapsed ? (
+              <span className="sr-only">Sua conta</span>
+            ) : (
+              <span className="flex min-w-0 flex-1 flex-col leading-tight">
+                <span className="truncate text-[13.5px] font-medium">{nome || PAINEL.marca.nome}</span>
+                <span className="truncate text-[12px] text-[var(--ink-faint)]">{email}</span>
+              </span>
+            )}
+          </Link>
           <form action={signOut}>
             <button
               type="submit"
@@ -227,15 +237,16 @@ function TopBar({ onAction, onSearch, onMenu, shortcut }: { onAction: () => void
   const place = ambienteDe(pathname);
   const tab = secaoExata(pathname);
   // The place's own first tab needs no second crumb; a page that is no tab (a client) says "Detalhe".
-  const here = tab ? (tab.label === place.label ? null : tab.label) : "Detalhe";
+  const solta = paginaSolta(pathname);
+  const here = solta ? (pathname === solta.prefixo ? null : solta.detalhe) : tab ? (tab.label === place.label ? null : tab.label) : "Detalhe";
   return (
     <div className="sticky top-0 z-30 flex h-14 flex-none items-center gap-3 border-b border-[var(--line-soft)] bg-[var(--background)]/90 px-3 backdrop-blur-xl lg:h-[60px] lg:rounded-t-[18px] lg:px-7">
       <button type="button" onClick={onMenu} aria-label="Abrir o menu" className="flex h-10 flex-none items-center px-1.5 lg:hidden">
         <Marca className="h-[24px] w-[24px]" />
       </button>
       <div className="flex min-w-0 flex-1 items-center gap-3 text-[13.5px] text-[var(--ink-faint)]">
-        <Link href={place.home} className={`truncate hover:text-[var(--foreground)] ${here ? "" : "text-[var(--foreground)]"}`}>
-          {place.label}
+        <Link href={solta ? solta.prefixo : place.home} className={`truncate hover:text-[var(--foreground)] ${here ? "" : "text-[var(--foreground)]"}`}>
+          {solta ? solta.label : place.label}
         </Link>
         {here ? (
           <>
@@ -255,7 +266,7 @@ function TopBar({ onAction, onSearch, onMenu, shortcut }: { onAction: () => void
       >
         <Icon name="search" className="size-6" />
       </button>
-      {place.action.href === pathname ? null : (
+      {place.action.href === pathname || solta ? null : (
         <span className="hidden lg:block">
           <button type="button" data-tour="acao" onClick={onAction} title={`${place.action.label} (N)`} className={PRIMARY}>
             <Icon name={place.action.icon} className="size-[18px]" />
@@ -278,7 +289,7 @@ function TabBar({ onAction }: { onAction: () => void }) {
     <div className="fixed inset-x-3 bottom-[var(--barra-base)] z-40 mx-auto flex max-w-md items-center gap-2 lg:hidden">
       <nav aria-label="Lugares" className="barra-vidro grid min-w-0 flex-1 grid-cols-5 rounded-full p-[5px]">
         {AMBIENTES.map((place) => {
-          const active = place.id === current.id;
+          const active = place.id === current.id && !paginaSolta(pathname);
           return (
             <Link
               key={place.id}
@@ -338,15 +349,18 @@ export default function Shell({ email, nome, collapsed: initialCollapsed, theme:
     });
   }, []);
 
-  const toggleTheme = useCallback(() => {
-    setTheme((current) => {
-      const next: Theme = current === "light" ? "dark" : "light";
-      document.documentElement.dataset.theme = next;
-      // The root layout reads it, so every screen (and the sign-in) opens in the chosen theme.
-      document.cookie = `${THEME_COOKIE}=${next}; path=/painel; max-age=31536000; samesite=lax`;
-      return next;
-    });
+  const applyTheme = useCallback((next: Theme) => {
+    document.documentElement.dataset.theme = next;
+    // The root layout reads it, so every screen (and the sign-in) opens in the chosen theme.
+    document.cookie = `${THEME_COOKIE}=${next}; path=/painel; max-age=31536000; samesite=lax`;
+    setTheme(next);
   }, []);
+  const toggleTheme = useCallback(() => applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"), [applyTheme]);
+  useEffect(() => {
+    const ouvir = (e: Event) => applyTheme((e as CustomEvent<Theme>).detail === "dark" ? "dark" : "light");
+    window.addEventListener(TROCAR_TEMA, ouvir);
+    return () => window.removeEventListener(TROCAR_TEMA, ouvir);
+  }, [applyTheme]);
 
   // A ação principal do lugar: primeiro pergunta à tela aberta (AMBIENTE_ACTION; o Dinheiro abre o Lançar ali
   // mesmo); se ninguém atende, vai à página da ação (painel.config.ts).

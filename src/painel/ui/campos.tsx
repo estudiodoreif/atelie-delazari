@@ -1,10 +1,14 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useRef, useState, type ReactNode } from "react";
 import Icon from "@/painel/ui/Icon";
 import { useToast } from "@/painel/ui/Toasts";
 import { enviarFoto } from "@/painel/acoes";
 import { centavosParaCampo, paraCentavos } from "@/painel/formato";
+
+// O editor de fotos só carrega quando alguém abre (12/12/2026).
+const EditorFoto = dynamic(() => import("@/painel/fotos/EditorFoto"), { ssr: false });
 
 // Os campos dos formulários do painel (produto, configurações, madeiras). O studio edita tudo em linhas de
 // propriedade (Properties.tsx); um cadastro de produto tem campos demais para isso, então aqui eles vêm
@@ -106,18 +110,31 @@ export function CampoFoto({
   alt,
   transparente,
   proporcao = "aspect-square",
+  tratar = false,
 }: {
   url: string;
   onChange: (foto: { id: number; url: string } | null) => void;
   alt: string;
   transparente?: boolean;
   proporcao?: string;
+  /** Abre o editor (tirar o fundo, girar, luz e cor) ao escolher a foto. Só nas fotos de peça (900 px). */
+  tratar?: boolean;
 }) {
   const input = useRef<HTMLInputElement>(null);
   const [enviando, setEnviando] = useState(false);
+  const [editando, setEditando] = useState<File | string | null>(null);
   const toast = useToast();
-  const escolher = async (arquivo: File | undefined) => {
+  // Foto de peça: primeiro o editor; dali, "Usar esta foto" ou "Enviar sem tratar".
+  const escolher = (arquivo: File | undefined) => {
     if (!arquivo) return;
+    if (tratar) {
+      setEditando(arquivo);
+      if (input.current) input.current.value = "";
+      return;
+    }
+    enviar(arquivo);
+  };
+  const enviar = async (arquivo: File) => {
     setEnviando(true);
     const form = new FormData();
     form.set("arquivo", arquivo);
@@ -161,6 +178,11 @@ export function CampoFoto({
       <input ref={input} type="file" accept="image/png,image/webp,image/jpeg" className="hidden" onChange={(e) => escolher(e.target.files?.[0])} />
       {url ? (
         <span className="flex gap-3 text-[12.5px]">
+          {tratar ? (
+            <button type="button" onClick={() => setEditando(url)} className="font-medium underline underline-offset-2">
+              Tratar a foto
+            </button>
+          ) : null}
           <button type="button" onClick={() => input.current?.click()} className="text-[var(--ink-soft)] underline underline-offset-2 hover:text-[var(--foreground)]">
             Trocar
           </button>
@@ -168,6 +190,28 @@ export function CampoFoto({
             Tirar
           </button>
         </span>
+      ) : null}
+      {editando ? (
+        <EditorFoto
+          aberto
+          origem={editando}
+          nome={alt}
+          aoFechar={() => setEditando(null)}
+          aoSalvar={(foto) => {
+            onChange(foto);
+            setEditando(null);
+            toast({ text: "Foto tratada e salva" });
+          }}
+          aoEnviarOriginal={
+            typeof editando === "string"
+              ? undefined
+              : () => {
+                  const arquivo = editando;
+                  setEditando(null);
+                  enviar(arquivo);
+                }
+          }
+        />
       ) : null}
     </div>
   );

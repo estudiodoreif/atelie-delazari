@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 /** As 10 peças do anel, na ordem do Figma (topo → sentido horário). */
-const PECAS = Array.from({ length: 10 }, (_, i) => `/images/o-${i + 1}.webp`);
+export const PECAS_DA_ORBITA = Array.from({ length: 10 }, (_, i) => `/images/o-${i + 1}.webp`);
 
 /**
  * Anel de produtos girando em volta do conteúdo central.
@@ -15,13 +15,17 @@ export default function OrbitaProdutos({
   children,
   giro = "44s",
   prioridade = false,
+  pecas,
 }: {
   children: ReactNode;
   /** Duração de uma volta completa. */
   giro?: string;
   /** Carrega as imagens sem lazy (usado no preloader). */
   prioridade?: boolean;
+  /** As peças do painel (Imagens do site); sem elas, as originais. */
+  pecas?: string[];
 }) {
+  const PECAS = pecas?.length ? pecas : PECAS_DA_ORBITA;
   return (
     // No mobile o anel é maior que a tela de propósito: ele sangra nas
     // laterais (a seção tem overflow-hidden) e sobra mais espaço ao texto.
@@ -36,7 +40,7 @@ export default function OrbitaProdutos({
           const angulo = (360 / PECAS.length) * i - 90; // começa no topo
           return (
             <div
-              key={src}
+              key={`${src}-${i}`}
               className="absolute left-1/2 top-1/2 h-0 w-0"
               style={{
                 transform: `rotate(${angulo}deg) translateX(var(--raio)) rotate(${-angulo}deg)`,

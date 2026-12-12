@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { rockwellCondensed, rockwellCondensedLight } from "./fonts";
 import "./globals.css";
@@ -16,7 +16,13 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "Atêlie Delazari",
   description: "Peças únicas, feitas a mão em madeira nobre.",
+  // Webapp (12/12/2026): instala como app no celular, com o ícone da loja (public/icones).
+  manifest: "/manifest.webmanifest",
+  icons: { apple: "/icones/loja-180.png" },
+  appleWebApp: { capable: true, title: "Delazari", statusBarStyle: "default" },
 };
+
+export const viewport: Viewport = { themeColor: "#f7f6f4" };
 
 export default function RootLayout({
   children,

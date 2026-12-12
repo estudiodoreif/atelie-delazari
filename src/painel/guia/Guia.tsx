@@ -30,6 +30,20 @@ export default function Guia({ inicial }: { inicial: EstadoGuia }) {
     return () => clearTimeout(espera);
   }, [pathname, boasVindas, guia.dicas]);
 
+  // Pedido pelo endereço (a área "Sua conta" leva a uma tela com ?guia=dica ou ?guia=boas-vindas).
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    const pedido = url.searchParams.get("guia");
+    if (!pedido) return;
+    url.searchParams.delete("guia");
+    window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+    if (pedido === "boas-vindas") setBoasVindas(true);
+    if (pedido === "dica") {
+      const d = dicaDe(pathname);
+      if (d) setTimeout(() => setDica(d), 700);
+    }
+  }, [pathname]);
+
   // Pedidos de fora: ⌘K, o Hoje.
   useEffect(() => {
     function ouvir(e: Event) {

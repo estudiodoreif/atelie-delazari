@@ -1,4 +1,5 @@
 import "server-only";
+import { getNotes } from "./notas/dados";
 import type { Payload } from "payload";
 import { cache } from "react";
 import type { Cliente, Madeira, Midia, Pedido, Produto } from "@/payload-types";
@@ -81,16 +82,17 @@ async function contar(payload: Payload, collection: "pedidos" | "produtos", wher
 
 /** Os números da barra lateral e das abas. */
 export const getResumo = cache(async (): Promise<SidebarSummary> => {
-  const { payload } = await requireUser();
+  const { payload, user } = await requireUser();
   const dia = hoje();
-  const [pedidosAtrasados, pedidosAbertos, novosContatos, esgotados, aReceberAtrasado] = await Promise.all([
+  const [notes, pedidosAtrasados, pedidosAbertos, novosContatos, esgotados, aReceberAtrasado] = await Promise.all([
+    getNotes({ payload, user }).catch(() => []),
     contar(payload, "pedidos", { and: [{ etapa: { in: ETAPAS_EM_ANDAMENTO } }, { prazo: { less_than: dia } }] }),
     contar(payload, "pedidos", { etapa: { in: ETAPAS_EM_ANDAMENTO } }),
     contar(payload, "pedidos", { etapa: { equals: "novo" } }),
     contar(payload, "produtos", { and: [{ situacao: { equals: "esgotado" } }, { publicado: { equals: true } }] }),
     aReceberDosPedidos(payload).then((linhas) => linhas.filter((l) => l.vencimento && l.vencimento < dia.slice(0, 10)).length),
   ]);
-  return { pedidosAtrasados, pedidosAbertos, novosContatos, esgotados, aReceberAtrasado };
+  return { notes, pedidosAtrasados, pedidosAbertos, novosContatos, esgotados, aReceberAtrasado };
 });
 
 export async function getProdutos() {

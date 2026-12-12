@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { RestaurarBackup } from "@/painel/ui/dinheiro/configuracoes/backup";
+import { RecomecarFinancas, RestaurarBackup } from "@/painel/ui/dinheiro/configuracoes/backup";
 import { EditarConta } from "@/painel/ui/dinheiro/configuracoes/conta";
 import { BlocoConfiguracao, PaginaConfiguracao } from "@/painel/ui/dinheiro/configuracoes/pagina";
 import { carregarDadosMotor, obterConta } from "@/painel/dinheiro/dados/leitura";
@@ -65,6 +65,15 @@ export default async function PaginaDados() {
         </p>
         <RestaurarBackup />
       </BlocoConfiguracao>
+
+      {conta ? (
+        <BlocoConfiguracao id="recomecar" titulo="Recomeçar pelo extrato">
+          <p className="mb-3 text-[0.9375rem] text-cinza">
+            Começou à mão e agora quer usar o extrato do banco? Recomeçar apaga as finanças daqui (com backup antes) e abre o Começar de novo.
+          </p>
+          <RecomecarFinancas />
+        </BlocoConfiguracao>
+      ) : null}
 
       {conta ? (
         <BlocoConfiguracao id="seus-dados" titulo="Exportar">

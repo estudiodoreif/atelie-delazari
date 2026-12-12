@@ -7,8 +7,8 @@ import { whatsappLink, type LojaVitrine } from "@/lib/loja";
 const INTERVALO = 5000; // ms entre trocas
 const TRANSICAO = 800; // deve casar com a duração em globals.css
 
-/** Peças que se revezam sobre o escudo. */
-const PECAS = [
+/** Peças que se revezam sobre o escudo: as do painel (Imagens do site), ou estas. */
+const PECAS_PADRAO = [
   { src: "/images/o-4.webp", alt: "Bowl em madeira clara" },
   { src: "/images/p-fruteira.webp", alt: "Fruteira em madeira mel" },
   { src: "/images/p-tabua-queijos.webp", alt: "Tábua de queijos" },
@@ -16,7 +16,8 @@ const PECAS = [
   { src: "/images/p-cinzeiro.webp", alt: "Cinzeiro em madeira âmbar" },
 ];
 
-export default function Hero({ loja }: { loja: LojaVitrine }) {
+export default function Hero({ loja, pecas }: { loja: LojaVitrine; pecas?: { src: string; alt: string }[] }) {
+  const PECAS = pecas?.length ? pecas : PECAS_PADRAO;
   const [indice, setIndice] = useState(0);
   const [anterior, setAnterior] = useState<number | null>(null);
 
@@ -28,7 +29,7 @@ export default function Hero({ loja }: { loja: LojaVitrine }) {
       });
     }, INTERVALO);
     return () => clearInterval(id);
-  }, []);
+  }, [PECAS.length]);
 
   // Descarta a camada que saiu por tempo, e não por `animationend`: com
   // `prefers-reduced-motion` não há animação e o evento nunca dispararia.

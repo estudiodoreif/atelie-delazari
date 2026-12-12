@@ -92,6 +92,8 @@ export const PAINEL = {
         { label: "Depoimentos", href: "/painel/loja/depoimentos", icon: "chat", key: "d" },
         { label: "Configurações", href: "/painel/loja/configuracoes", icon: "tune", key: "o" },
         { label: "Calcular preço", href: "/painel/loja/preco", icon: "calculate", key: "r" },
+        { label: "Imagens do site", href: "/painel/loja/imagens", icon: "photo_camera", key: "j" },
+        { label: "Página de links", href: "/painel/loja/links", icon: "link", key: "k" },
       ],
     },
     {

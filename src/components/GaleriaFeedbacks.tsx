@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef } from "react";
 import Container from "./ui/Container";
 import type { DepoimentoVitrine } from "@/lib/loja";
+import { IMAGENS_PADRAO, MOLDES_DA_GALERIA } from "@/lib/imagens";
 
 /**
  * Recortes da galeria: cada foto tem proporção própria (é o que dá o formato
@@ -13,16 +14,10 @@ import type { DepoimentoVitrine } from "@/lib/loja";
  * que evita de propósito o ritmo "em pé, deitada, em pé": há duas paisagens
  * seguidas, um quadrado e alturas que não se repetem.
  */
-const FOTOS = [
-  { src: "/images/g-1.webp", w: 398, h: 252 },
-  { src: "/images/g-3.webp", w: 286, h: 196 },
-  { src: "/images/g-2.webp", w: 268, h: 356 },
-  { src: "/images/g-7.webp", w: 466, h: 268 },
-  { src: "/images/g-4.webp", w: 252, h: 330 },
-  { src: "/images/g-8.webp", w: 288, h: 288 },
-  { src: "/images/g-6.webp", w: 300, h: 396 },
-  { src: "/images/g-5.webp", w: 372, h: 232 },
-];
+const FOTOS_PADRAO = IMAGENS_PADRAO.galeria.map((f) => f.fixa);
+
+/** As fotos (do painel ou as originais) nos oito recortes. */
+const nosMoldes = (fotos?: string[]) => MOLDES_DA_GALERIA.map((m, i) => ({ ...m, src: fotos?.[i] || FOTOS_PADRAO[i] }));
 
 /** Altura da faixa: a maior foto, com uma folga mínima. */
 const ALTURA_FAIXA = 412;
@@ -41,13 +36,13 @@ function Estrela() {
   );
 }
 
-function Faixa({ ariaHidden }: { ariaHidden?: boolean }) {
+function Faixa({ ariaHidden, fotos }: { ariaHidden?: boolean; fotos?: string[] }) {
   return (
     <div
       className="flex shrink-0 items-center gap-4 pr-4 md:gap-8 md:pr-8"
       aria-hidden={ariaHidden}
     >
-      {FOTOS.map(({ src, w, h }, i) => (
+      {nosMoldes(fotos).map(({ src, w, h }, i) => (
         <div
           key={`${src}-${i}`}
           className="relative shrink-0 overflow-hidden"
@@ -70,7 +65,7 @@ function Faixa({ ariaHidden }: { ariaHidden?: boolean }) {
   );
 }
 
-export default function GaleriaFeedbacks({ depoimentos }: { depoimentos: DepoimentoVitrine[] }) {
+export default function GaleriaFeedbacks({ depoimentos, fotos }: { depoimentos: DepoimentoVitrine[]; fotos?: string[] }) {
   const trilhoRef = useRef<HTMLDivElement>(null);
 
   const taxaAtual = useRef(1);
@@ -134,8 +129,8 @@ export default function GaleriaFeedbacks({ depoimentos }: { depoimentos: Depoime
             className="galeria-trilho flex h-full w-max items-center"
             style={{ "--dur": "70s" } as React.CSSProperties}
           >
-            <Faixa />
-            <Faixa ariaHidden />
+            <Faixa fotos={fotos} />
+            <Faixa ariaHidden fotos={fotos} />
           </div>
         </div>
 

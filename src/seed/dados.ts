@@ -77,7 +77,7 @@ export const loja = {
   whatsapp: "5547991869689",
   telefone: "(47) 99186-9689",
   email: "ateliedelazari@gmail.com",
-  instagram: "https://instagram.com/ateliedelazari",
+  instagram: "https://www.instagram.com/atelie.delazari",
   facebook: "https://facebook.com/ateliedelazari",
   kitMinimo: 3,
   kitTexto: "Desconto especial na compra de 3 ou mais produtos.",

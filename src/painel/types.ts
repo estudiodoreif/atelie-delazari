@@ -3,7 +3,16 @@
 import type { EtapaPedido, Situacao, TipoLancamento } from "@/painel/opcoes";
 
 /** O que espera em cada lugar: os números da barra lateral e das abas. */
+/** Um documento do Tiptap, como o editor de notas salva. */
+export type Doc = { type: "doc"; content?: Node[] };
+export type Node = { type: string; attrs?: Record<string, unknown>; content?: Node[]; text?: string };
+
+/** Pastas e notas (12/12/2026). */
+export type NoteItem = { id: number; title: string; kind: "note" | "folder"; parent: number | null };
+export type NoteFull = NoteItem & { body: Doc | null; updatedAt: string };
+
 export type SidebarSummary = {
+  notes: NoteItem[];
   pedidosAtrasados: number;
   pedidosAbertos: number;
   novosContatos: number;

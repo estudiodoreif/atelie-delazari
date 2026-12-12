@@ -71,8 +71,10 @@ export default function CommandPalette({ onClose, onTheme, theme, onHelp }: Pale
       { key: "guia-boas-vindas", icon: "home" as IconName, title: "Rever as boas-vindas", context: "Guia", run: () => (onClose(), abrirGuia({ tipo: "boas-vindas" })) },
       { key: "guia-passos", icon: "checklist" as IconName, title: "Primeiros passos", context: "Guia", run: go("/painel#primeiros-passos") },
       { key: "guia-recomecar", icon: "history" as IconName, title: "Recomeçar o guia", context: "Guia", run: () => (onClose(), abrirGuia({ tipo: "recomecar" })) },
+      { key: "conta", icon: "group" as IconName, title: "Sua conta", context: "Senha, tema, tutoriais", run: go("/painel/conta") },
+      { key: "notas", icon: "description" as IconName, title: "Notas", context: "Pastas e notas", run: go("/painel/notas") },
       { key: "site", icon: "arrow_outward" as IconName, title: "Ver a loja", run: () => (onClose(), window.open("/", "_blank", "noreferrer")) },
-    ].filter((entry) => matches(query, entry.title, entry.key === "theme" ? "tema aparencia escuro claro" : ""));
+    ].filter((entry) => matches(query, entry.title, entry.key === "theme" ? "tema aparencia escuro claro" : entry.key === "conta" ? "senha perfil configuracoes tutorial" : ""));
 
     const sections: Entry[] = AMBIENTES.flatMap((ambiente) =>
       ambiente.secoes.map((secao) => ({

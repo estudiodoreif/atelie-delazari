@@ -11,6 +11,11 @@ export const metadata: Metadata = {
   title: { default: `${PAINEL.marca.produto} · ${PAINEL.marca.nome}`, template: `%s · ${PAINEL.marca.produto}` },
   // Privado: fora dos buscadores.
   robots: { index: false, follow: false },
+  // Webapp (12/12/2026): o painel instala como um app à parte, com o ícone escuro e abrindo em /painel. O
+  // manifesto mora fora de /painel para o proxy não mandá-lo para o login.
+  manifest: "/painel.webmanifest",
+  icons: { apple: "/icones/painel-180.png" },
+  appleWebApp: { capable: true, title: "Painel", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = { viewportFit: "cover", themeColor: "#f7f6f4" };

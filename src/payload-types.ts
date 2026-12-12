@@ -75,6 +75,7 @@ export interface Config {
     clientes: Cliente;
     pedidos: Pedido;
     lancamentos: Lancamento;
+    notas: Nota;
     usuarios: Usuario;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
@@ -91,6 +92,7 @@ export interface Config {
     clientes: ClientesSelect<false> | ClientesSelect<true>;
     pedidos: PedidosSelect<false> | PedidosSelect<true>;
     lancamentos: LancamentosSelect<false> | LancamentosSelect<true>;
+    notas: NotasSelect<false> | NotasSelect<true>;
     usuarios: UsuariosSelect<false> | UsuariosSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -103,9 +105,13 @@ export interface Config {
   fallbackLocale: null;
   globals: {
     loja: Loja;
+    links: Link;
+    imagens: Imagen;
   };
   globalsSelect: {
     loja: LojaSelect<false> | LojaSelect<true>;
+    links: LinksSelect<false> | LinksSelect<true>;
+    imagens: ImagensSelect<false> | ImagensSelect<true>;
   };
   locale: null;
   widgets: {
@@ -377,6 +383,28 @@ export interface Lancamento {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "notas".
+ */
+export interface Nota {
+  id: number;
+  title?: string | null;
+  kind: 'note' | 'folder';
+  parent?: (number | null) | Nota;
+  body?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  dono?: (number | null) | Usuario;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "usuarios".
  */
 export interface Usuario {
@@ -469,6 +497,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'lancamentos';
         value: number | Lancamento;
+      } | null)
+    | ({
+        relationTo: 'notas';
+        value: number | Nota;
       } | null)
     | ({
         relationTo: 'usuarios';
@@ -688,6 +720,19 @@ export interface LancamentosSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "notas_select".
+ */
+export interface NotasSelect<T extends boolean = true> {
+  title?: T;
+  kind?: T;
+  parent?: T;
+  body?: T;
+  dono?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "usuarios_select".
  */
 export interface UsuariosSelect<T extends boolean = true> {
@@ -781,6 +826,73 @@ export interface Loja {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "links".
+ */
+export interface Link {
+  id: number;
+  salva?: boolean | null;
+  foto?: (number | null) | Midia;
+  nome?: string | null;
+  frase?: string | null;
+  mostrarInstagram?: boolean | null;
+  mostrarWhatsapp?: boolean | null;
+  mostrarFacebook?: boolean | null;
+  botoes?:
+    | {
+        titulo: string;
+        url: string;
+        imagem?: (number | null) | Midia;
+        imagemFixa?: string | null;
+        ativo?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "imagens".
+ */
+export interface Imagen {
+  id: number;
+  topo?:
+    | {
+        imagem?: (number | null) | Midia;
+        fixa?: string | null;
+        alt?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  faixa?:
+    | {
+        imagem?: (number | null) | Midia;
+        fixa?: string | null;
+        alt?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  orbita?:
+    | {
+        imagem?: (number | null) | Midia;
+        fixa?: string | null;
+        alt?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  galeria?:
+    | {
+        imagem?: (number | null) | Midia;
+        fixa?: string | null;
+        alt?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "loja_select".
  */
 export interface LojaSelect<T extends boolean = true> {
@@ -800,6 +912,73 @@ export interface LojaSelect<T extends boolean = true> {
   msgKit?: T;
   msgKitVazio?: T;
   msgKitDesconto?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "links_select".
+ */
+export interface LinksSelect<T extends boolean = true> {
+  salva?: T;
+  foto?: T;
+  nome?: T;
+  frase?: T;
+  mostrarInstagram?: T;
+  mostrarWhatsapp?: T;
+  mostrarFacebook?: T;
+  botoes?:
+    | T
+    | {
+        titulo?: T;
+        url?: T;
+        imagem?: T;
+        imagemFixa?: T;
+        ativo?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "imagens_select".
+ */
+export interface ImagensSelect<T extends boolean = true> {
+  topo?:
+    | T
+    | {
+        imagem?: T;
+        fixa?: T;
+        alt?: T;
+        id?: T;
+      };
+  faixa?:
+    | T
+    | {
+        imagem?: T;
+        fixa?: T;
+        alt?: T;
+        id?: T;
+      };
+  orbita?:
+    | T
+    | {
+        imagem?: T;
+        fixa?: T;
+        alt?: T;
+        id?: T;
+      };
+  galeria?:
+    | T
+    | {
+        imagem?: T;
+        fixa?: T;
+        alt?: T;
+        id?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

@@ -9,12 +9,15 @@ import { Categorias } from "./collections/Categorias";
 import { Clientes } from "./collections/Clientes";
 import { Depoimentos } from "./collections/Depoimentos";
 import { Lancamentos } from "./collections/Lancamentos";
+import { Notas } from "./collections/Notas";
 import { Madeiras } from "./collections/Madeiras";
 import { Midia } from "./collections/Midia";
 import { Pedidos } from "./collections/Pedidos";
 import { Produtos } from "./collections/Produtos";
 import { Usuarios } from "./collections/Usuarios";
 import { Loja } from "./globals/Loja";
+import { Links } from "./globals/Links";
+import { ImagensDoSite } from "./globals/ImagensDoSite";
 
 /**
  * O Payload roda dentro do Next: o /admin (só o estúdio) e a API em src/app/(payload). O site e o painel
@@ -36,8 +39,8 @@ export default buildConfig({
   i18n: { supportedLanguages: { pt }, fallbackLanguage: "pt" },
   // Loja (pública, só o que está no ar): produtos, madeiras, categorias, depoimentos e fotos.
   // Painel (privado, só logado): clientes, pedidos e o caixa.
-  collections: [Produtos, Madeiras, Categorias, Depoimentos, Midia, Clientes, Pedidos, Lancamentos, Usuarios],
-  globals: [Loja],
+  collections: [Produtos, Madeiras, Categorias, Depoimentos, Midia, Clientes, Pedidos, Lancamentos, Notas, Usuarios],
+  globals: [Loja, Links, ImagensDoSite],
   secret: process.env.PAYLOAD_SECRET ?? "",
   typescript: { outputFile: path.resolve(dirname, "payload-types.ts") },
   db: postgresAdapter({

@@ -66,3 +66,17 @@ export function linkWhatsapp(numero: string | null | undefined) {
   const digitos = whatsappDe(numero);
   return digitos ? `https://wa.me/${digitos}` : null;
 }
+
+/** "agora", "há 5 min", "há 3 h", "ontem", "há 4 dias", ou o dia (as notas). */
+export function relativeTime(iso: string, now = Date.now()) {
+  const minutes = Math.round(Math.max(0, now - Date.parse(iso)) / 6e4);
+  if (minutes < 1) return "agora";
+  if (minutes < 60) return `há ${minutes} min`;
+  const hours = Math.round(minutes / 60);
+  if (hours < 24) return `há ${hours} h`;
+  const dia = (d: Date | number) => new Date(d).toLocaleDateString("sv-SE", { timeZone: "America/Sao_Paulo" });
+  const days = Math.round((Date.parse(dia(now)) - Date.parse(dia(Date.parse(iso)))) / 864e5);
+  if (days <= 1) return "ontem";
+  if (days < 7) return `há ${days} dias`;
+  return diaCurto(dia(Date.parse(iso)));
+}

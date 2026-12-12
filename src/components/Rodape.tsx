@@ -6,7 +6,7 @@ import { whatsappLink, type LojaVitrine } from "@/lib/loja";
  * círculo de 32px e o espaçamento originais, com o ícone em branco dentro
  * para que sejam links de verdade.
  */
-const redes = (loja: LojaVitrine) => [
+export const redes = (loja: LojaVitrine) => [
   {
     nome: "Instagram",
     href: loja.instagram,

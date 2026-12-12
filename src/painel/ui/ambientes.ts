@@ -38,3 +38,14 @@ export function ambienteDe(pathname: string): Ambiente {
  * endereço da ação. Mesmo nome e uso do studio.
  */
 export const AMBIENTE_ACTION = "painel:acao-do-lugar";
+
+/** Pede ao Shell para trocar o tema (a área "Sua conta" usa): detail "light" | "dark". */
+export const TROCAR_TEMA = "painel:trocar-tema";
+
+/** Páginas que não são de nenhum lugar (12/12/2026): a conta e as notas. O topo mostra o nome delas, sem ação. */
+export const PAGINAS_SOLTAS = [
+  { prefixo: "/painel/conta", label: "Sua conta", detalhe: null },
+  { prefixo: "/painel/notas", label: "Notas", detalhe: "Nota" },
+] as const;
+
+export const paginaSolta = (pathname: string) => PAGINAS_SOLTAS.find((p) => pathname === p.prefixo || pathname.startsWith(`${p.prefixo}/`)) ?? null;
