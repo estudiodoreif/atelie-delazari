@@ -76,17 +76,4 @@ export type ClienteLinha = {
   gasto: number;
 };
 
-export type LancamentoLinha = {
-  id: number;
-  tipo: TipoLancamento;
-  descricao: string;
-  categoria: string;
-  valor: number;
-  vencimento: string;
-  pagoEm: string | null;
-  forma: string | null;
-  pedido: { id: number; numero: number } | null;
-  cliente: Opcao | null;
-};
-
 export type BuscaItem = { kind: "produto" | "pedido" | "cliente"; id: number; title: string; context?: string; status?: string };

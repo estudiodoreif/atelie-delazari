@@ -1,11 +1,12 @@
 import "server-only";
 import type { Payload } from "payload";
 import { cache } from "react";
-import type { Cliente, Lancamento, Madeira, Midia, Pedido, Produto } from "@/payload-types";
+import type { Cliente, Madeira, Midia, Pedido, Produto } from "@/payload-types";
+import { aReceberDosPedidos } from "@/painel/financas-do-atelie";
 import { requireUser } from "@/painel/auth";
 import { ETAPAS_EM_ANDAMENTO, type EtapaPedido } from "@/painel/opcoes";
 import { hoje, soDia } from "@/painel/formato";
-import type { BuscaItem, ClienteLinha, ItemPedido, LancamentoLinha, Opcao, PedidoCard, PedidoCompleto, ProdutoLinha, SidebarSummary } from "@/painel/types";
+import type { BuscaItem, ClienteLinha, ItemPedido, Opcao, PedidoCard, PedidoCompleto, ProdutoLinha, SidebarSummary } from "@/painel/types";
 
 // As leituras do painel. Pela Local API, sempre depois de conferir a sessão: nada daqui chega sem login.
 
@@ -74,24 +75,7 @@ export function pedidoCompleto(p: Pedido): PedidoCompleto {
   };
 }
 
-export function lancamentoLinha(l: Lancamento): LancamentoLinha {
-  const pedido = l.pedido && typeof l.pedido === "object" ? { id: l.pedido.id, numero: l.pedido.numero ?? 0 } : null;
-  const cliente = l.cliente && typeof l.cliente === "object" ? { id: l.cliente.id, nome: l.cliente.nome } : null;
-  return {
-    id: l.id,
-    tipo: l.tipo,
-    descricao: l.descricao,
-    categoria: l.categoria,
-    valor: l.valor,
-    vencimento: soDia(l.vencimento) ?? hoje(),
-    pagoEm: soDia(l.pagoEm),
-    forma: l.forma ?? null,
-    pedido,
-    cliente,
-  };
-}
-
-async function contar(payload: Payload, collection: "pedidos" | "produtos" | "lancamentos", where: object) {
+async function contar(payload: Payload, collection: "pedidos" | "produtos", where: object) {
   return (await payload.count({ collection, where: where as never })).totalDocs;
 }
 
@@ -104,7 +88,7 @@ export const getResumo = cache(async (): Promise<SidebarSummary> => {
     contar(payload, "pedidos", { etapa: { in: ETAPAS_EM_ANDAMENTO } }),
     contar(payload, "pedidos", { etapa: { equals: "novo" } }),
     contar(payload, "produtos", { and: [{ situacao: { equals: "esgotado" } }, { publicado: { equals: true } }] }),
-    contar(payload, "lancamentos", { and: [{ tipo: { equals: "entrada" } }, { pagoEm: { exists: false } }, { vencimento: { less_than: dia } }] }),
+    aReceberDosPedidos(payload).then((linhas) => linhas.filter((l) => l.vencimento && l.vencimento < dia.slice(0, 10)).length),
   ]);
   return { pedidosAtrasados, pedidosAbertos, novosContatos, esgotados, aReceberAtrasado };
 });
@@ -246,10 +230,10 @@ export async function getCliente(id: number) {
   return { cliente, pedidos: docs.map(pedidoCard) };
 }
 
-export async function getLancamentos() {
+/** O que os pedidos ainda vão pagar (o sinal e o restante), das Finanças do dono. */
+export async function getAReceber() {
   const { payload } = await requireUser();
-  const { docs } = await payload.find({ collection: "lancamentos", sort: "-vencimento", depth: 1, pagination: false });
-  return docs.map(lancamentoLinha);
+  return aReceberDosPedidos(payload);
 }
 
 /** O que a busca (⌘K) procura: produtos, pedidos e clientes. */

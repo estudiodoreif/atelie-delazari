@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { AMBIENTES, ambienteDe, secaoExata, TODAS_AS_SECOES } from "@/painel/ui/ambientes";
+import { AMBIENTES, ambienteDe, secaoExata, TODAS_AS_SECOES, AMBIENTE_ACTION } from "@/painel/ui/ambientes";
 import { PAINEL } from "@/painel/painel.config";
 import CommandPalette from "@/painel/ui/CommandPalette";
 import { STUDIO_CHANGED } from "@/painel/ui/events";
@@ -110,6 +110,7 @@ function Sidebar({ summary, email, nome, collapsed, theme, onSearch, onTheme, on
       <button
         type="button"
         onClick={onSearch}
+        data-tour="busca"
         title={`Buscar (${shortcut})`}
         aria-label={collapsed ? "Buscar" : undefined}
         className={`mt-5 flex items-center gap-2.5 rounded-[10px] border border-[var(--line)] text-[14px] text-[var(--ink-faint)] transition-colors hover:text-[var(--foreground)] ${
@@ -248,6 +249,7 @@ function TopBar({ onAction, onSearch, onMenu, shortcut }: { onAction: () => void
       <button
         type="button"
         onClick={onSearch}
+        data-tour="busca"
         aria-label={`Buscar (${shortcut})`}
         className="flex size-10 flex-none items-center justify-center rounded-[10px] hover:bg-[var(--pill)] lg:hidden"
       >
@@ -255,7 +257,7 @@ function TopBar({ onAction, onSearch, onMenu, shortcut }: { onAction: () => void
       </button>
       {place.action.href === pathname ? null : (
         <span className="hidden lg:block">
-          <button type="button" onClick={onAction} title={`${place.action.label} (N)`} className={PRIMARY}>
+          <button type="button" data-tour="acao" onClick={onAction} title={`${place.action.label} (N)`} className={PRIMARY}>
             <Icon name={place.action.icon} className="size-[18px]" />
             {place.action.label}
           </button>
@@ -346,12 +348,14 @@ export default function Shell({ email, nome, collapsed: initialCollapsed, theme:
     });
   }, []);
 
-  // A ação principal do lugar: cada uma é uma página (painel.config.ts). Se a tela aberta já é a dela,
-  // ela mesma atende o endereço (?novo=1) sem recarregar.
+  // A ação principal do lugar: primeiro pergunta à tela aberta (AMBIENTE_ACTION; o Dinheiro abre o Lançar ali
+  // mesmo); se ninguém atende, vai à página da ação (painel.config.ts).
   const action = useCallback(() => {
     setDrawer(false);
     setPalette(false);
-    router.push(ambienteDe(window.location.pathname).action.href);
+    const lugar = ambienteDe(window.location.pathname);
+    const atendida = !window.dispatchEvent(new CustomEvent(AMBIENTE_ACTION, { cancelable: true, detail: lugar.id }));
+    if (!atendida) router.push(lugar.action.href);
   }, [router]);
 
   // The sidebar's counts follow the work: after any save (a little after, to let a burst of them settle)

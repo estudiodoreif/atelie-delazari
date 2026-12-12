@@ -54,7 +54,7 @@ export default function ClientesTela({ clientes }: { clientes: ClienteLinha[] })
       ) : !lista.length ? (
         <Empty>Ninguém com esses filtros.</Empty>
       ) : (
-        <div className="card divide-y divide-[var(--line)] overflow-hidden">
+        <div data-tour="clientes-lista" className="card divide-y divide-[var(--line)] overflow-hidden">
           {lista.map((c) => {
             const zap = linkWhatsapp(c.whatsapp);
             return (

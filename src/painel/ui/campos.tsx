@@ -70,6 +70,7 @@ export function CampoNumero({ value, onChange, sufixo, min = 0 }: { value: numbe
       <input
         type="number"
         min={min}
+        step="any"
         inputMode="decimal"
         value={value ?? ""}
         onChange={(e) => onChange(e.target.value === "" ? null : Number(e.target.value))}

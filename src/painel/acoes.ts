@@ -2,7 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/painel/auth";
-import { getIndiceBusca, getResumo, lancamentoLinha, pedidoCompleto, produtoLinha } from "@/painel/dados";
+import { getIndiceBusca, getResumo, pedidoCompleto, produtoLinha } from "@/painel/dados";
+import { soltarPedido } from "@/painel/financas-do-atelie";
 import type { Situacao } from "@/painel/opcoes";
 
 // As ações do painel. Uma ação de servidor pode ser chamada por um POST direto, não só pelas telas, então
@@ -202,9 +203,8 @@ export async function moverPedido(id: number, etapa: string, ordem: number[]) {
 
 export async function apagarPedido(id: number) {
   const { payload, opts } = await sessao();
-  // Os lançamentos ainda não pagos que vieram dele saem junto; os pagos ficam, sem o vínculo.
-  await payload.delete({ collection: "lancamentos", where: { and: [{ pedido: { equals: id } }, { pagoEm: { exists: false } }] }, ...opts });
-  await payload.update({ collection: "lancamentos", where: { pedido: { equals: id } }, data: { pedido: null, chave: null }, ...opts });
+  // Nas Finanças, o que ainda não foi recebido sai junto; o recebido fica, sem o vínculo.
+  await soltarPedido(payload, id);
   await payload.delete({ collection: "pedidos", id, ...opts });
   refazerPainel();
 }
@@ -228,45 +228,5 @@ export async function apagarCliente(id: number) {
   const { totalDocs } = await payload.count({ collection: "pedidos", where: { cliente: { equals: id } } });
   if (totalDocs) throw new Error(`${totalDocs} pedido(s) apontam para este cliente. Desative-o em vez de apagar.`);
   await payload.delete({ collection: "clientes", id, ...opts });
-  refazerPainel();
-}
-
-// ——— Caixa
-
-export type LancamentoDados = {
-  tipo: string;
-  descricao: string;
-  categoria: string;
-  valor: number;
-  vencimento: string;
-  pagoEm: string | null;
-  forma: string | null;
-  pedido?: number | null;
-  cliente?: number | null;
-};
-
-export async function salvarLancamento(id: number | null, dados: LancamentoDados) {
-  const { payload, opts } = await sessao();
-  const data = { ...dados, forma: (dados.forma || null) as never, tipo: dados.tipo as never, categoria: dados.categoria as never };
-  const doc = id
-    ? await payload.update({ collection: "lancamentos", id, data, depth: 1, ...opts })
-    : await payload.create({ collection: "lancamentos", data, depth: 1, ...opts });
-  refazerPainel();
-  return lancamentoLinha(doc);
-}
-
-export async function marcarPago(id: number, dia: string | null) {
-  const { payload, opts } = await sessao();
-  const doc = await payload.update({ collection: "lancamentos", id, data: { pagoEm: dia }, depth: 1, ...opts });
-  // O sinal de um pedido recebido aqui aparece como pago na ficha do pedido também.
-  const sinal = doc.chave?.match(/^pedido:(\d+):sinal$/);
-  if (sinal) await payload.update({ collection: "pedidos", id: Number(sinal[1]), data: { sinalPagoEm: dia }, ...opts });
-  refazerPainel();
-  return lancamentoLinha(doc);
-}
-
-export async function apagarLancamento(id: number) {
-  const { payload, opts } = await sessao();
-  await payload.delete({ collection: "lancamentos", id, ...opts });
   refazerPainel();
 }

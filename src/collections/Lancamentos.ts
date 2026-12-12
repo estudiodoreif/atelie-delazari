@@ -4,14 +4,20 @@ import { CATEGORIAS_CAIXA, FORMAS_PAGAMENTO, TIPOS_LANCAMENTO, comoOpcoes } from
 const DIA = { date: { pickerAppearance: "dayOnly" as const, displayFormat: "dd/MM/yyyy" } };
 
 /**
- * O caixa do ateliê: o que entra e o que sai. Pago é lido de `pagoEm`, atrasado do vencimento, para que
- * nada precise ficar em sincronia. Valores em centavos. Privado.
+ * O caixa do ateliê até 12/12/2026, quando o dinheiro passou a morar nas Finanças (schema "dinheiro"). Fica
+ * como arquivo: só o estúdio vê no /admin, e o painel não lê nem escreve mais aqui. Nada se apaga.
  */
 export const Lancamentos: CollectionConfig = {
   slug: "lancamentos",
   labels: { singular: "Lançamento", plural: "Lançamentos" },
-  admin: { useAsTitle: "descricao", defaultColumns: ["descricao", "tipo", "valor", "vencimento", "pagoEm"], group: "Painel" },
+  admin: { useAsTitle: "descricao", defaultColumns: ["descricao", "tipo", "valor", "vencimento", "pagoEm"], group: "Arquivo", hidden: ({ user }) => (user as { papel?: string } | null)?.papel !== "estudio" },
   defaultSort: "-vencimento",
+  access: {
+    read: ({ req }) => (req.user as { papel?: string } | null)?.papel === "estudio",
+    create: () => false,
+    update: ({ req }) => (req.user as { papel?: string } | null)?.papel === "estudio",
+    delete: () => false,
+  },
   fields: [
     {
       type: "row",

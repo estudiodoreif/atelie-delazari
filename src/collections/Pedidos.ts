@@ -1,5 +1,6 @@
 import type { CollectionAfterChangeHook, CollectionBeforeChangeHook, CollectionConfig } from "payload";
-import { CANAIS, ENTREGAS, ETAPAS_EM_ANDAMENTO, ETAPAS_PEDIDO, FORMAS_PAGAMENTO, comoOpcoes } from "../painel/opcoes";
+import { sincronizarPedido } from "../painel/financas-do-atelie";
+import { CANAIS, ENTREGAS, ETAPAS_PEDIDO, FORMAS_PAGAMENTO, comoOpcoes } from "../painel/opcoes";
 
 const DIA = { date: { pickerAppearance: "dayOnly" as const, displayFormat: "dd/MM/yyyy" } };
 
@@ -20,51 +21,15 @@ const calcular: CollectionBeforeChangeHook = async ({ data, operation, req, orig
 };
 
 /**
- * Ao confirmar um pedido, o caixa ganha as entradas: o sinal (se houver) e o restante, a receber na data
- * de entrega. Só uma vez por pedido (a `chave` do lançamento impede repetir). Cancelado, o que ainda não
- * foi pago e veio do pedido sai do caixa.
+ * O dinheiro do pedido nas Finanças do dono (src/painel/financas-do-atelie.ts): confirmado, entram o sinal e o
+ * restante como recebimentos do ateliê; editado, eles acompanham; cancelado, sai o que não foi recebido.
  */
-const lancarNoCaixa: CollectionAfterChangeHook = async ({ doc, previousDoc, req }) => {
-  const agora = doc.etapa as string;
-  const antes = previousDoc?.etapa as string | undefined;
-  const id = doc.id as number;
-  if (agora === "cancelado" && antes !== "cancelado") {
-    await req.payload.delete({
-      collection: "lancamentos",
-      where: { and: [{ pedido: { equals: id } }, { chave: { exists: true } }, { pagoEm: { exists: false } }] },
-      req,
-    });
-    return doc;
-  }
-  const entrou = ETAPAS_EM_ANDAMENTO.includes(agora as never) || agora === "entregue";
-  if (!entrou || !doc.total) return doc;
-  const { totalDocs } = await req.payload.count({ collection: "lancamentos", where: { chave: { like: `pedido:${id}:` } }, req });
-  if (totalDocs > 0) {
-    // Já lançado: só acompanha o sinal pago (ou desmarcado) na ficha do pedido.
-    const pago = doc.sinalPagoEm ?? null;
-    if (pago !== (previousDoc?.sinalPagoEm ?? null)) {
-      await req.payload.update({ collection: "lancamentos", where: { chave: { equals: `pedido:${id}:sinal` } }, data: { pagoEm: pago }, req });
-    }
-    return doc;
-  }
-  const hoje = new Date().toISOString();
-  const nome = `#${doc.numero} ${doc.titulo ?? "Pedido"}`;
-  const cliente = typeof doc.cliente === "object" ? doc.cliente?.id : doc.cliente;
-  const sinal = Math.min(doc.sinal ?? 0, doc.total);
-  const base = { tipo: "entrada", pedido: id, cliente, forma: doc.formaPagamento } as const;
-  if (sinal > 0) {
-    await req.payload.create({
-      collection: "lancamentos",
-      data: { ...base, descricao: `${nome} · sinal`, valor: sinal, categoria: "sinal", vencimento: doc.sinalPagoEm ?? hoje, pagoEm: doc.sinalPagoEm, chave: `pedido:${id}:sinal` },
-      req,
-    });
-  }
-  if (doc.total - sinal > 0) {
-    await req.payload.create({
-      collection: "lancamentos",
-      data: { ...base, descricao: sinal > 0 ? `${nome} · restante` : nome, valor: doc.total - sinal, categoria: "venda", vencimento: doc.prazo ?? hoje, chave: `pedido:${id}:restante` },
-      req,
-    });
+const lancarNasFinancas: CollectionAfterChangeHook = async ({ doc, req }) => {
+  try {
+    await sincronizarPedido(req.payload, doc, req);
+  } catch (e) {
+    // As Finanças nunca impedem de salvar um pedido.
+    req.payload.logger.error({ err: e, msg: "Não deu para levar o pedido às Finanças" });
   }
   return doc;
 };
@@ -75,7 +40,7 @@ export const Pedidos: CollectionConfig = {
   labels: { singular: "Pedido", plural: "Pedidos" },
   admin: { useAsTitle: "titulo", defaultColumns: ["numero", "cliente", "etapa", "total", "prazo"], group: "Painel" },
   defaultSort: "-numero",
-  hooks: { beforeChange: [calcular], afterChange: [lancarNoCaixa] },
+  hooks: { beforeChange: [calcular], afterChange: [lancarNasFinancas] },
   fields: [
     {
       type: "row",

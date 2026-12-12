@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./dinheiro.css";
 
 /*
   O painel do Atêlie Delazari: o CSS do studio (gustavo-reif), com os títulos na fonte da marca. As cores

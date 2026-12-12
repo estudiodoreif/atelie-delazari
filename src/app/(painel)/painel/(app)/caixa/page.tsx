@@ -1,15 +1,7 @@
-import type { Metadata } from "next";
-import { Suspense } from "react";
-import CaixaTela from "@/painel/telas/CaixaTela";
-import { getLancamentos } from "@/painel/dados";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = { title: "Caixa" };
-
-export default async function CaixaPage() {
-  const lancamentos = await getLancamentos();
-  return (
-    <Suspense>
-      <CaixaTela lancamentos={lancamentos} />
-    </Suspense>
-  );
+// O Caixa virou parte das Finanças em 12/12/2026 (o ateliê e a casa num lugar só). Quem tinha o endereço salvo
+// chega aos recebimentos do ateliê.
+export default function CaixaPage() {
+  redirect("/painel/dinheiro/pj");
 }

@@ -1,0 +1,228 @@
+/*
+  Dinheiro (23/11/2026): Planej's screens came into the studio with their own names for colors and surfaces
+  (papel, tinta, verde, floresta…). Instead of rewriting every class, those names are given the studio's
+  values here: white ground, gray surfaces without shadow, the ink for the dark blocks and the main buttons,
+  a light gray where Planej painted green. They point at the studio's tokens, so the dark theme follows on
+  its own. Situation colors (paid, late, negative) keep a meaning of their own, always with text or an icon.
+*/
+:root {
+  --papel: var(--raised);
+  --fundo: var(--background);
+  --tinta: var(--foreground);
+  --grafite: var(--foreground);
+  --cinza: var(--ink-soft);
+  --cinza-claro: var(--placeholder);
+  --linha: var(--line);
+  --nevoa: var(--panel);
+  /* Planej's green was the "selected" surface (current month, active tab, chosen option): here, a gray. */
+  --verde: var(--hover);
+  --verde-forte: var(--pill-hover);
+  --verde-claro: var(--panel);
+  /* Planej's forest was the dark block (the balance, the notices): here, the ink. */
+  --floresta: var(--foreground);
+  --sobre-floresta: var(--background);
+  --musgo: var(--s-done);
+  --pago: var(--s-done);
+  --pago-fundo: color-mix(in srgb, var(--s-done) 13%, transparent);
+  --atrasado: #b25000;
+  --atrasado-fundo: color-mix(in srgb, #e89a00 16%, transparent);
+  --negativo: var(--late);
+  --negativo-fundo: color-mix(in srgb, var(--late) 11%, transparent);
+  --campo: var(--placeholder);
+  --barra-apagado: var(--placeholder);
+  --veu: var(--overlay);
+  --icone-acento: currentColor;
+  --raio: 12px;
+  --raio-cartao: 18px;
+  --raio-vidro: 22px;
+  --sombra-cartao: none;
+  --sombra-flutuante: 0 12px 40px rgba(0, 0, 0, 0.14);
+  --sombra-folha: 0 -10px 32px rgba(0, 0, 0, 0.1);
+}
+
+:root[data-theme="dark"] {
+  --atrasado: #ffa94d;
+}
+
+@theme inline {
+  --color-papel: var(--papel);
+  --color-fundo: var(--fundo);
+  --color-tinta: var(--tinta);
+  --color-grafite: var(--grafite);
+  --color-cinza: var(--cinza);
+  --color-cinza-claro: var(--cinza-claro);
+  --color-linha: var(--linha);
+  --color-nevoa: var(--nevoa);
+  --color-verde: var(--verde);
+  --color-verde-forte: var(--verde-forte);
+  --color-verde-claro: var(--verde-claro);
+  --color-floresta: var(--floresta);
+  --color-sobre-floresta: var(--sobre-floresta);
+  --color-musgo: var(--musgo);
+  --color-pago: var(--pago);
+  --color-pago-fundo: var(--pago-fundo);
+  --color-atrasado: var(--atrasado);
+  --color-atrasado-fundo: var(--atrasado-fundo);
+  --color-negativo: var(--negativo);
+  --color-negativo-fundo: var(--negativo-fundo);
+  --color-campo: var(--campo);
+  --color-barra-apagado: var(--barra-apagado);
+  --font-display: var(--font-serif);
+  --font-impacto: var(--font-serif);
+  --radius-controle: var(--raio);
+  --radius-cartao: var(--raio-cartao);
+  --radius-vidro: var(--raio-vidro);
+  --shadow-cartao: var(--sombra-cartao);
+  --shadow-flutuante: var(--sombra-flutuante);
+  --shadow-folha: var(--sombra-folha);
+}
+
+.dinheiro :where(.grid) > * {
+  min-width: 0;
+}
+
+/* Big numbers and titles: the studio's serif (v4, 09/12/2026), regular and a touch tight. */
+.titulo {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  line-height: 1.05;
+}
+
+.titulo-impacto {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  line-height: 0.95;
+}
+
+.centavos {
+  font-size: 0.55em;
+  opacity: 0.55;
+  letter-spacing: 0;
+}
+
+.numero {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+  white-space: nowrap;
+}
+
+.traco-duplo {
+  border-top: 2px solid var(--tinta);
+}
+
+@layer components {
+  /* A surface of content: a card, white with a hairline edge (v4). */
+  .superficie {
+    background: var(--raised);
+    border: 1px solid var(--line-soft);
+    border-radius: var(--raio-cartao);
+    box-shadow: var(--card-shadow);
+  }
+  .vidro {
+    background: var(--raised);
+    border-radius: var(--raio-vidro);
+    box-shadow: var(--sombra-flutuante);
+  }
+  .vidro-escuro {
+    background: var(--foreground);
+    color: var(--background);
+  }
+  .destaque {
+    background: var(--hover);
+    color: var(--foreground);
+  }
+  .bloco-saldo {
+    background: var(--foreground);
+    color: var(--background);
+    border-radius: var(--raio-vidro);
+  }
+
+  /* The day's key number on the studio's blue (v4, 09/12/2026): white text, and the pieces inside turn to
+     white washes, like .bloco-saldo does with the ink. */
+  .bloco-acento {
+    background: var(--accent);
+    color: var(--on-accent);
+    border-radius: 18px;
+    --papel: rgb(255 255 255 / 0.14);
+    --tinta: var(--on-accent);
+    --grafite: var(--on-accent);
+    --cinza: rgb(255 255 255 / 0.78);
+    --linha: rgb(255 255 255 / 0.25);
+    --nevoa: rgb(255 255 255 / 0.12);
+    --verde: rgb(255 255 255 / 0.2);
+    --verde-claro: rgb(255 255 255 / 0.12);
+  }
+}
+
+/*
+  Planej's "forest island" (a dark block whose inner pieces turn to the dark theme's colors): here the dark
+  block is the ink, so inside it the text tokens turn to the ground's.
+*/
+.tema-floresta,
+.bloco-saldo,
+.vidro-escuro {
+  --papel: color-mix(in srgb, var(--background) 10%, transparent);
+  --tinta: var(--background);
+  --grafite: var(--background);
+  --cinza: color-mix(in srgb, var(--background) 68%, transparent);
+  --cinza-claro: color-mix(in srgb, var(--background) 45%, transparent);
+  --linha: color-mix(in srgb, var(--background) 18%, transparent);
+  --nevoa: color-mix(in srgb, var(--background) 12%, transparent);
+  --verde: color-mix(in srgb, var(--background) 18%, transparent);
+  --verde-claro: color-mix(in srgb, var(--background) 12%, transparent);
+  --barra-apagado: color-mix(in srgb, var(--background) 35%, transparent);
+  color: var(--tinta);
+}
+
+/* The months table (24/11/2026): a thin scrollbar, and the names' column lifts while months pass under it. */
+.rolagem-meses {
+  scrollbar-width: thin;
+}
+
+/* The month we're in (v4, 09/12/2026): a pale wash of the studio's blue, opaque so the sticky names' column
+   and the hover outlines still read over it. */
+@layer components {
+  .mes-atual {
+    background-color: color-mix(in srgb, var(--accent) 7%, var(--raised));
+  }
+}
+/* The frozen names' column (v4, 09/12/2026): its own white edge on the left instead of the scroller's padding
+   (cells used to peek through that gap as they slid by), and a hairline on its right, always, so it reads as a
+   column; a soft shadow joins the line once the months have scrolled under it. */
+.rolagem-meses :is(th, td).sticky {
+  border-left: 16px solid var(--papel);
+  box-shadow: inset -1px 0 0 var(--linha);
+}
+.rolagem-meses[data-rolou] :is(th, td).sticky {
+  box-shadow:
+    inset -1px 0 0 var(--linha),
+    10px 0 14px -10px rgba(0, 0, 0, 0.16);
+}
+
+.dinheiro dialog::backdrop {
+  background: var(--veu);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .gaveta[open] {
+    animation: gaveta-entra 260ms cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  @keyframes gaveta-entra {
+    from {
+      transform: translateY(16px);
+      opacity: 0;
+    }
+  }
+  @media (max-width: 767px) {
+    .gaveta[open] {
+      animation: gaveta-sobe 320ms cubic-bezier(0.32, 0.72, 0, 1);
+    }
+  }
+  @keyframes gaveta-sobe {
+    from {
+      transform: translateY(100%);
+    }
+  }
+}

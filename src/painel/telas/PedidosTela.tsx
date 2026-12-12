@@ -267,7 +267,7 @@ export default function PedidosTela({ pedidos: inicial, vista: pedida }: { pedid
         </div>
       ) : (
         <DndContext sensors={sensors} accessibility={ACESSIBILIDADE} onDragStart={onDragStart} onDragEnd={onDragEnd} onDragCancel={() => setErguido(null)}>
-          <div className="no-bar mx-auto flex max-w-[1680px] snap-x snap-mandatory items-start gap-1.5 overflow-x-auto scroll-px-5 px-5 sm:scroll-px-8 sm:px-8">
+          <div data-tour="quadro" className="no-bar mx-auto flex max-w-[1680px] snap-x snap-mandatory items-start gap-1.5 overflow-x-auto scroll-px-5 px-5 sm:scroll-px-8 sm:px-8">
             {ETAPAS_PEDIDO.map(({ value, label }) => (
               <Coluna
                 key={value}

@@ -383,6 +383,18 @@ export interface Usuario {
   id: number;
   nome?: string | null;
   papel: 'estudio' | 'dono';
+  /**
+   * Progresso do onboarding. Para a pessoa ver tudo de novo, apague o conteúdo e salve.
+   */
+  guia?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -681,6 +693,7 @@ export interface LancamentosSelect<T extends boolean = true> {
 export interface UsuariosSelect<T extends boolean = true> {
   nome?: T;
   papel?: T;
+  guia?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;

@@ -1,5 +1,6 @@
 "use client";
 
+import { abrirGuia } from "@/painel/guia/eventos";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
@@ -58,7 +59,7 @@ export default function CommandPalette({ onClose, onTheme, theme, onHelp }: Pale
       { key: "novo-pedido", icon: "add" as IconName, title: "Novo pedido", run: go("/painel/pedidos/novo") },
       { key: "novo-produto", icon: "add" as IconName, title: "Novo produto", run: go("/painel/loja/novo") },
       { key: "novo-cliente", icon: "person_add" as IconName, title: "Novo cliente", run: go("/painel/clientes/novo") },
-      { key: "lancar", icon: "receipt" as IconName, title: "Lançar no caixa", run: go("/painel/caixa?novo=1") },
+      { key: "lancar", icon: "receipt" as IconName, title: "Lançar nas Finanças", run: go("/painel/dinheiro?lancar=1") },
       {
         key: "theme",
         icon: (theme === "light" ? "dark_mode" : "light_mode") as IconName,
@@ -66,6 +67,10 @@ export default function CommandPalette({ onClose, onTheme, theme, onHelp }: Pale
         run: () => (onClose(), onTheme()),
       },
       { key: "help", icon: "keyboard" as IconName, title: "Atalhos de teclado", context: "?", run: onHelp },
+      { key: "guia-dica", icon: "description" as IconName, title: "Rever a dica desta tela", context: "Guia", run: () => (onClose(), abrirGuia({ tipo: "dica" })) },
+      { key: "guia-boas-vindas", icon: "home" as IconName, title: "Rever as boas-vindas", context: "Guia", run: () => (onClose(), abrirGuia({ tipo: "boas-vindas" })) },
+      { key: "guia-passos", icon: "checklist" as IconName, title: "Primeiros passos", context: "Guia", run: go("/painel#primeiros-passos") },
+      { key: "guia-recomecar", icon: "history" as IconName, title: "Recomeçar o guia", context: "Guia", run: () => (onClose(), abrirGuia({ tipo: "recomecar" })) },
       { key: "site", icon: "arrow_outward" as IconName, title: "Ver a loja", run: () => (onClose(), window.open("/", "_blank", "noreferrer")) },
     ].filter((entry) => matches(query, entry.title, entry.key === "theme" ? "tema aparencia escuro claro" : ""));
 

@@ -40,5 +40,13 @@ export const Usuarios: CollectionConfig = {
       options: comoOpcoes(PAPEIS),
       access: { update: campoDoEstudio },
     },
+    {
+      // O onboarding (12/12/2026): o que a pessoa já viu e fez (boas-vindas, primeiros passos, dicas por tela) e a
+      // meta da casa. Cada um guarda o seu, para retomar em outro aparelho. Apagar o conteúdo recomeça o guia.
+      name: "guia",
+      type: "json",
+      label: "Guia do painel",
+      admin: { description: "Progresso do onboarding. Para a pessoa ver tudo de novo, apague o conteúdo e salve." },
+    },
   ],
 };

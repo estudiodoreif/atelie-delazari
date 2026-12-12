@@ -5,7 +5,10 @@ import { Block, Empty, More, Tile, plural } from "@/painel/ui/ui";
 import { PAINEL } from "@/painel/painel.config";
 import { ETAPAS_EM_ANDAMENTO } from "@/painel/opcoes";
 import { atrasado, diaCurto, hoje, reais } from "@/painel/formato";
-import type { LancamentoLinha, PedidoCard, ProdutoLinha } from "@/painel/types";
+import type { AReceber } from "@/painel/financas-do-atelie";
+import PrimeirosPassos from "@/painel/guia/PrimeirosPassos";
+import type { EstadoDosPassos } from "@/painel/guia/acoes";
+import type { PedidoCard, ProdutoLinha } from "@/painel/types";
 
 // A primeira tela: o que pede atenção hoje. Pedidos para entregar (os atrasados primeiro), contatos
 // esperando resposta, dinheiro a receber e peças esgotadas na loja. Só leitura; cada item leva à sua tela.
@@ -27,13 +30,13 @@ function LinhaPedido({ p }: { p: PedidoCard }) {
   );
 }
 
-export default function HojeTela({ nome, pedidos, lancamentos, produtos }: { nome: string; pedidos: PedidoCard[]; lancamentos: LancamentoLinha[]; produtos: ProdutoLinha[] }) {
+export default function HojeTela({ nome, pedidos, aReceber, produtos, passos }: { nome: string; pedidos: PedidoCard[]; aReceber: AReceber[]; produtos: ProdutoLinha[]; passos: EstadoDosPassos }) {
   const dia = hoje();
   const andamento = pedidos.filter((p) => ETAPAS_EM_ANDAMENTO.includes(p.etapa));
   const atrasados = andamento.filter((p) => atrasado(p.prazo));
   const entregar = [...andamento].sort((a, b) => (a.prazo ?? "9999").localeCompare(b.prazo ?? "9999"));
   const contatos = pedidos.filter((p) => p.etapa === "novo" || p.etapa === "orcamento").sort((a, b) => b.numero - a.numero);
-  const receber = lancamentos.filter((l) => l.tipo === "entrada" && !l.pagoEm).sort((a, b) => a.vencimento.localeCompare(b.vencimento));
+  const receber = aReceber;
   const receberAtrasado = receber.filter((l) => atrasado(l.vencimento));
   const esgotados = produtos.filter((p) => p.publicado && p.situacao === "esgotado");
   const primeiroNome = nome.split(" ")[0];
@@ -53,10 +56,12 @@ export default function HojeTela({ nome, pedidos, lancamentos, produtos }: { nom
         </p>
       </header>
 
-      <div className="mb-10 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <PrimeirosPassos estado={passos} produtos={produtos} />
+
+      <div data-tour="hoje-numeros" className="mb-10 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Tile label="Na bancada" icon="view_kanban" value={andamento.length} note={andamento.length ? `${reais(andamento.reduce((s, p) => s + p.total, 0))} a entregar` : "Nenhum em andamento"} href="/painel/pedidos" />
         <Tile label="Atrasados" icon="schedule" value={atrasados.length} alert={atrasados.length > 0} note={atrasados.length ? "Passaram do prazo" : "Tudo no prazo"} href="/painel/pedidos" />
-        <Tile label="A receber" icon="account_balance_wallet" value={reais(receber.reduce((s, l) => s + l.valor, 0))} alert={receberAtrasado.length > 0} note={receberAtrasado.length ? `${reais(receberAtrasado.reduce((s, l) => s + l.valor, 0))} atrasado` : "Nada atrasado"} href="/painel/caixa" />
+        <Tile label="A receber" icon="account_balance_wallet" value={reais(receber.reduce((s, l) => s + l.valor, 0))} alert={receberAtrasado.length > 0} note={receberAtrasado.length ? `${reais(receberAtrasado.reduce((s, l) => s + l.valor, 0))} atrasado` : "Nada atrasado"} href="/painel/dinheiro/pj" />
         <Tile label="Esgotados" icon="sell" value={esgotados.length} note={esgotados.length ? "No site com “avise-me”" : "Tudo disponível"} href="/painel/loja" />
       </div>
 
@@ -92,10 +97,10 @@ export default function HojeTela({ nome, pedidos, lancamentos, produtos }: { nom
           </Block>
 
           {receber.length ? (
-            <Block title="A receber" action={<More href="/painel/caixa">Caixa</More>}>
+            <Block title="A receber" action={<More href="/painel/dinheiro/pj">Finanças</More>}>
               <div className="card divide-y divide-[var(--line)] overflow-hidden">
                 {receber.slice(0, 5).map((l) => (
-                  <Link key={l.id} href={`/painel/caixa?lancamento=${l.id}`} className="flex items-center gap-3 px-4 py-2.5 hover:bg-[var(--hover)]">
+                  <Link key={l.id} href={`/painel/pedidos/${l.pedidoId}`} className="flex items-center gap-3 px-4 py-2.5 hover:bg-[var(--hover)]">
                     <span className={`w-14 flex-none text-[12.5px] tabular-nums ${atrasado(l.vencimento) ? "font-medium text-[var(--late)]" : "text-[var(--ink-faint)]"}`}>{diaCurto(l.vencimento)}</span>
                     <span className="min-w-0 flex-1 truncate text-[14px]">{l.descricao}</span>
                     <span className="text-[13.5px] tabular-nums">{reais(l.valor)}</span>

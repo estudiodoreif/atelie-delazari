@@ -31,3 +31,10 @@ export function ambienteDe(pathname: string): Ambiente {
     .find((a) => pathname === a.home || pathname.startsWith(`${a.home}/`));
   return porEndereco ?? AMBIENTES[0];
 }
+
+/**
+ * A ação principal do lugar pede licença à tela antes de navegar: o Shell solta este evento (cancelável, com o
+ * id do lugar) e, se uma tela o cancela, ela mesma atende (o Dinheiro abre o painel Lançar). Senão, vai ao
+ * endereço da ação. Mesmo nome e uso do studio.
+ */
+export const AMBIENTE_ACTION = "painel:acao-do-lugar";

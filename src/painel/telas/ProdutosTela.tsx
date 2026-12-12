@@ -8,7 +8,8 @@ import { StatusSelect } from "@/painel/ui/StatusDot";
 import { useToast } from "@/painel/ui/Toasts";
 import { Empty, ROW, SUB } from "@/painel/ui/ui";
 import { emitChange } from "@/painel/ui/events";
-import { mudarProduto } from "@/painel/acoes";
+import { apagarProduto, mudarProduto } from "@/painel/acoes";
+import { Confirmar } from "@/painel/ui/Modal";
 import { confere, reais } from "@/painel/formato";
 import type { Situacao } from "@/painel/opcoes";
 import type { ProdutoLinha } from "@/painel/types";
@@ -29,6 +30,25 @@ export default function ProdutosTela({ produtos: iniciais }: { produtos: Produto
   const [busca, setBusca] = useState("");
   const [filtro, setFiltro] = useState<Filtro>("todos");
   const toast = useToast();
+  const [apagando, setApagando] = useState<ProdutoLinha | null>(null);
+  const [ocupado, setOcupado] = useState(false);
+
+  // Apagar direto da lista, depois de perguntar. Quem só quer tirar do site usa o "No site".
+  const apagar = async () => {
+    if (!apagando) return;
+    setOcupado(true);
+    try {
+      await apagarProduto(apagando.id);
+      setProdutos((lista) => lista.filter((p) => p.id !== apagando.id));
+      emitChange();
+      toast({ text: `${apagando.nome} foi apagado` });
+      setApagando(null);
+    } catch {
+      toast({ text: "Não foi possível apagar.", tone: "error" });
+    } finally {
+      setOcupado(false);
+    }
+  };
 
   const visiveis = useMemo(
     () =>
@@ -85,8 +105,8 @@ export default function ProdutosTela({ produtos: iniciais }: { produtos: Produto
       </div>
 
       {visiveis.length ? (
-        <div className="grouped flex flex-col gap-px">
-          {visiveis.map((p) => (
+        <div data-tour="produtos-lista" className="grouped flex flex-col gap-px">
+          {visiveis.map((p, n) => (
             <div key={p.id} className={`${ROW} !py-2`}>
               <Link href={`/painel/loja/${p.id}`} className="flex min-w-0 flex-1 items-center gap-3">
                 <span className="flex size-14 flex-none items-center justify-center overflow-hidden rounded-[10px] bg-[var(--app)]">
@@ -105,7 +125,7 @@ export default function ProdutosTela({ produtos: iniciais }: { produtos: Produto
                 </span>
               </Link>
               <span className="hidden w-28 flex-none text-right text-[13.5px] tabular-nums sm:block">{p.preco != null ? reais(p.preco) : "Sob consulta"}</span>
-              <span className="flex-none">
+              <span className="flex-none" data-tour={n === 0 ? "produto-situacao" : undefined}>
                 <StatusSelect
                   kind="situacao"
                   label={`Situação de ${p.nome}`}
@@ -116,6 +136,7 @@ export default function ProdutosTela({ produtos: iniciais }: { produtos: Produto
               <button
                 type="button"
                 role="switch"
+                data-tour={n === 0 ? "produto-no-site" : undefined}
                 aria-checked={p.publicado}
                 aria-label={`${p.nome} no site`}
                 title={p.publicado ? "No site. Clique para tirar." : "Fora do site. Clique para publicar."}
@@ -127,12 +148,36 @@ export default function ProdutosTela({ produtos: iniciais }: { produtos: Produto
                 </span>
                 <span className="w-12 text-left">{p.publicado ? "No site" : "Fora"}</span>
               </button>
+              <button
+                type="button"
+                onClick={() => setApagando(p)}
+                aria-label={`Apagar ${p.nome}`}
+                title="Apagar produto"
+                className="flex size-8 flex-none items-center justify-center rounded-[8px] text-[var(--ink-faint)] transition-colors hover:bg-[var(--hover)] hover:text-[var(--late)]"
+              >
+                <Icon name="delete" className="size-[18px]" />
+              </button>
             </div>
           ))}
         </div>
       ) : (
         <Empty>{busca || filtro !== "todos" ? "Nenhuma peça com esse filtro." : "Nenhum produto ainda. Comece pelo botão Novo produto."}</Empty>
       )}
+
+      <Confirmar
+        aberto={apagando !== null}
+        titulo={`Apagar ${apagando?.nome ?? ""}?`}
+        texto={
+          <>
+            A peça sai do painel e do site, com fotos e textos, e isso não tem volta. Se a ideia é só tirar da loja por um tempo, desligue o{" "}
+            <strong className="font-medium text-[var(--foreground)]">No site</strong>.
+          </>
+        }
+        confirmar="Apagar produto"
+        ocupado={ocupado}
+        aoConfirmar={apagar}
+        aoCancelar={() => setApagando(null)}
+      />
     </main>
   );
 }

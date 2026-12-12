@@ -27,7 +27,7 @@ export function tabCount(href: string, s: SidebarSummary): Count | null {
           : null;
     case "/painel/loja":
       return s.esgotados ? { value: s.esgotados, tone: "quiet", title: plural(s.esgotados, "peça esgotada", "peças esgotadas") } : null;
-    case "/painel/caixa":
+    case "/painel/dinheiro/pj":
       return s.aReceberAtrasado ? { value: s.aReceberAtrasado, tone: "late", title: plural(s.aReceberAtrasado, "recebimento atrasado", "recebimentos atrasados") } : null;
     default:
       return null;
@@ -43,8 +43,8 @@ export function placeCount(id: AmbienteId, s: SidebarSummary): Count | null {
       return tabCount("/painel/pedidos", s) ?? (s.pedidosAbertos ? { value: s.pedidosAbertos, tone: "quiet", title: `${s.pedidosAbertos} em andamento` } : null);
     case "loja":
       return tabCount("/painel/loja", s);
-    case "caixa":
-      return tabCount("/painel/caixa", s);
+    case "dinheiro":
+      return tabCount("/painel/dinheiro/pj", s);
     case "clientes":
       return null;
   }

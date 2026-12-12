@@ -6,7 +6,7 @@ import type { IconName } from "@/painel/ui/Icon";
  * próximo cliente, troca-se este arquivo (e as telas dos módulos dele), não o núcleo.
  */
 
-export type LugarId = "hoje" | "loja" | "pedidos" | "clientes" | "caixa";
+export type LugarId = "hoje" | "loja" | "pedidos" | "clientes" | "dinheiro";
 
 /** O ícone de duas camadas de cada lugar (PlaceIcon.tsx). */
 export type PlaceIconName = "hoje" | "loja" | "pedidos" | "clientes" | "caixa";
@@ -91,6 +91,7 @@ export const PAINEL = {
         { label: "Madeiras", href: "/painel/loja/madeiras", icon: "donut_large", key: "m" },
         { label: "Depoimentos", href: "/painel/loja/depoimentos", icon: "chat", key: "d" },
         { label: "Configurações", href: "/painel/loja/configuracoes", icon: "tune", key: "o" },
+        { label: "Calcular preço", href: "/painel/loja/preco", icon: "calculate", key: "r" },
       ],
     },
     {
@@ -112,13 +113,28 @@ export const PAINEL = {
       action: { label: "Novo cliente", icon: "add", href: "/painel/clientes/novo" },
       secoes: [{ label: "Clientes", href: "/painel/clientes", icon: "group", key: "c" }],
     },
+    // Finanças (12/12/2026): o Dinheiro do studio (o motor do Planej), com o ateliê e a casa num lugar só.
+    // O botão Lançar abre o painel ali mesmo (AMBIENTE_ACTION); o endereço é só o caminho de quem vem de fora.
     {
-      id: "caixa",
-      label: "Caixa",
+      id: "dinheiro",
+      label: "Finanças",
       icon: "caixa",
-      home: "/painel/caixa",
-      action: { label: "Lançar", icon: "add", href: "/painel/caixa?novo=1" },
-      secoes: [{ label: "Caixa", href: "/painel/caixa", icon: "payments", key: "f" }],
+      home: "/painel/dinheiro",
+      action: { label: "Lançar", icon: "add", href: "/painel/dinheiro?lancar=1" },
+      secoes: [
+        { label: "Visão geral", href: "/painel/dinheiro", icon: "home", key: "f" },
+        { label: "Meses", href: "/painel/dinheiro/meses", icon: "calendar_month", key: "e" },
+        { label: "Cartões", href: "/painel/dinheiro/cartoes", icon: "credit_card", key: "a" },
+        { label: "Investimentos", href: "/painel/dinheiro/investimentos", icon: "trending_up", key: "i" },
+        { label: "Contas fixas", href: "/painel/dinheiro/fixas", icon: "repeat", key: "x" },
+        { label: "Recebimentos do ateliê", href: "/painel/dinheiro/pj", icon: "payments" },
+        { label: "Categorias", href: "/painel/dinheiro/categorias", icon: "sell" },
+        { label: "Aprender", href: "/painel/dinheiro/aprender", icon: "description", key: "b", group: "Educação" },
+        { label: "Buscar lançamentos", href: "/painel/dinheiro/buscar", icon: "search", hidden: true },
+        { label: "Conferir", href: "/painel/dinheiro/conferir", icon: "fact_check", hidden: true },
+        { label: "Simular", href: "/painel/dinheiro/simular", icon: "calculate", hidden: true },
+        { label: "Conta e dados", href: "/painel/dinheiro/dados", icon: "tune", hidden: true },
+      ],
     },
   ] satisfies Lugar[],
 };
