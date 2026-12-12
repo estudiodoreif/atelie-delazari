@@ -1,0 +1,7 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "delazari", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev", "--", "-p", "3300"], "port": 3300 },
+    { "name": "delazari-original", "runtimeExecutable": "npx", "runtimeArgs": ["next", "dev", "-p", "3301"], "cwd": "/Users/gustavoreif/Library/CloudStorage/GoogleDrive-estudiodoreif@gmail.com/Meu Drive/2. ESTUDIO/02 Clientes/Atelie Delazari/2026-05 Identidade visual e site/04 Producao/06 Site/delazari-site-v2", "port": 3301 }
+  ]
+}

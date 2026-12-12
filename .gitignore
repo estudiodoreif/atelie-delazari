@@ -39,3 +39,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Payload: arquivos enviados no desenvolvimento (em produção vão para o Vercel Blob)
+/media
+!.env.example

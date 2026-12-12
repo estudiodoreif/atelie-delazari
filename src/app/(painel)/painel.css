@@ -1,0 +1,301 @@
+@import "tailwindcss";
+
+/*
+  O painel do Atêlie Delazari: o CSS do studio (gustavo-reif), com os títulos na fonte da marca. As cores
+  da marca entram por cima destes tokens, no layout (cssDaMarca(), em src/painel/painel.config.ts).
+
+  The studio (/studio), v4 (09/12/2026, from the Claude Design prototype "Studio — novo sistema"): white
+  ground, a sidebar of five places with two-layer icons (a solid shape behind, frosted glass in front), the
+  page on a white panel with a hairline edge, cards with a hairline border, buttons with 10 px corners.
+  Geist for the interface, Barlow Condensed for titles and big numbers, one strong blue as the accent. The
+  dark theme mirrors it (a toggle in the search, kept in a cookie and set on <html data-theme> by the
+  server, so no flash). Besides the accent, the only colors are the status dots and the red of a late date.
+*/
+:root {
+  color-scheme: light;
+  /* The window behind the sidebar and the page's panel. */
+  --app: #ffffff;
+  --background: #ffffff;
+  --foreground: #111113;
+  --ink-soft: #62626a;
+  --ink-faint: #707078;
+  /* A field's outline and a card's edge (lighter). */
+  --line: #e4e4e7;
+  --line-soft: #ececee;
+  /* Steps of surface: the ground, a column or panel, a card or overlay, a hovered row. */
+  --panel: #f6f6f7;
+  --raised: #ffffff;
+  --hover: #f2f2f3;
+  --sidebar: #ffffff;
+  --pill: rgba(0, 0, 0, 0.045);
+  --pill-hover: rgba(0, 0, 0, 0.08);
+  --overlay: rgba(0, 0, 0, 0.24);
+  --placeholder: #a1a1a8;
+  --accent: #0040ff;
+  --accent-soft: rgba(0, 64, 255, 0.08);
+  --on-accent: #ffffff;
+  --late: #c2372a;
+  --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  /* The finances chart: money still due, a gray that reads beside the ink of what came in (3:1 on --panel). */
+  --chart-due: #8e8e93;
+  --s-backlog: #a1a1a8;
+  --s-ready: #62626a;
+  --s-creating: #0040ff;
+  --s-validation: #7c4dff;
+  --s-changes: #e5631a;
+  --s-implementation: #0e8a7e;
+  --s-done: #1a8550;
+  /* The two-layer icons: the solid shape (top and bottom of its gradient), the glass and its edge. */
+  --ico-solid-1: #55555b;
+  --ico-solid-2: #111113;
+  --ico-glass-1: rgba(255, 255, 255, 0.96);
+  --ico-glass-2: rgba(189, 189, 196, 0.88);
+  --ico-edge: rgba(255, 255, 255, 0.9);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --app: #0e0e10;
+  --background: #19191b;
+  --foreground: #f4f4f5;
+  --ink-soft: #a1a1a8;
+  --ink-faint: #8b8b92;
+  --line: #2e2e33;
+  --line-soft: #29292d;
+  --panel: #1f1f22;
+  --raised: #232326;
+  --hover: #2a2a2e;
+  --sidebar: #0e0e10;
+  --pill: rgba(255, 255, 255, 0.06);
+  --pill-hover: rgba(255, 255, 255, 0.1);
+  --overlay: rgba(0, 0, 0, 0.6);
+  --placeholder: #6b6b72;
+  --accent: #5b84ff;
+  --accent-soft: rgba(91, 132, 255, 0.14);
+  --on-accent: #ffffff;
+  --late: #ff7a6b;
+  --card-shadow: none;
+  --chart-due: #636366;
+  /* Status dots, bright enough on the dark grays. */
+  --s-backlog: #8b8b92;
+  --s-ready: #c9c9cf;
+  --s-creating: #5b84ff;
+  --s-validation: #b78cff;
+  --s-changes: #ff8a4c;
+  --s-implementation: #40c8b8;
+  --s-done: #3dd68c;
+  --ico-solid-1: #f7f7f8;
+  --ico-solid-2: #9e9ea5;
+  --ico-glass-1: rgba(255, 255, 255, 0.55);
+  --ico-glass-2: rgba(255, 255, 255, 0.16);
+  --ico-edge: rgba(255, 255, 255, 0.35);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-panel: var(--panel);
+  --color-raised: var(--raised);
+  --color-hover: var(--hover);
+  --color-line: var(--line);
+  --color-line-soft: var(--line-soft);
+  --color-soft: var(--ink-soft);
+  --color-faint: var(--ink-faint);
+  --color-late: var(--late);
+  --color-pill: var(--pill);
+  --color-accent: var(--accent);
+  --font-sans: var(--font-geist), -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe UI", Roboto, Arial, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --font-serif: var(--font-rockwell-condensed), "Arial Narrow", system-ui, sans-serif;
+}
+
+body {
+  background: var(--app);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+  background: var(--accent-soft);
+}
+
+@layer components {
+  /* Titles and big numbers: Barlow Condensed, semibold, set close. (The class kept its name from the
+     Instrument Serif days; --font-serif is the display face.) */
+  .serif {
+    font-family: var(--font-serif);
+    /* A Rockwell Nova Cond tem um peso só: sem negrito sintético. */
+    font-weight: 400;
+    letter-spacing: 0;
+  }
+
+  /* A card: the raised white with a hairline edge (the prototype's cards). In the components layer, so a
+     utility (another corner, a hover) still wins. */
+  .card {
+    background-color: var(--raised);
+    border: 1px solid var(--line-soft);
+    border-radius: 18px;
+    box-shadow: var(--card-shadow);
+  }
+
+  /* A list as one card: white rows parted by a hairline (the gap between them shows the edge's color). Its
+     corners clip the rows, so a focused row draws its ring inside. */
+  .grouped {
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid var(--line-soft);
+    background-color: var(--line-soft);
+    /* The rows paint with --panel (gray on its own); in a list they're the cards' white. */
+    --panel: var(--raised);
+  }
+}
+.grouped :focus-visible {
+  outline-offset: -2px;
+}
+
+/* Native controls in the studio's type, so selects and dates read like the rest of a row. In the base
+   layer, so a utility (a title's size) still wins. */
+@layer base {
+  input,
+  select,
+  textarea,
+  button {
+    font: inherit;
+    color: inherit;
+  }
+  /* One focus ring for everything reached by keyboard, in the accent, so it shows on either theme. */
+  :focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--accent) 60%, transparent);
+    outline-offset: 2px;
+  }
+  ::placeholder {
+    color: var(--placeholder);
+  }
+  option {
+    background: var(--raised);
+    color: var(--foreground);
+  }
+}
+
+/* The phone's tab bar (30/11/2026): a pill floating over the page, in frosted glass like iOS's. The page shows
+   through it, blurred and a little more saturated; a light edge on top and a soft shadow lift it off. Anything
+   else that floats at the bottom (toasts, the Soma bar) sits at --acima-da-barra, clear of it. */
+:root {
+  --barra-base: max(12px, env(safe-area-inset-bottom));
+  --acima-da-barra: calc(var(--barra-base) + 74px);
+}
+.barra-vidro {
+  background: rgba(255, 255, 255, 0.66);
+  -webkit-backdrop-filter: blur(22px) saturate(1.8);
+  backdrop-filter: blur(22px) saturate(1.8);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 0 0 0.5px rgba(0, 0, 0, 0.06),
+    0 10px 30px -8px rgba(0, 0, 0, 0.22),
+    0 2px 6px rgba(0, 0, 0, 0.06);
+}
+:root[data-theme="dark"] .barra-vidro {
+  background: rgba(36, 36, 38, 0.62);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.08),
+    0 12px 32px -8px rgba(0, 0, 0, 0.7);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .barra-vidro {
+    background: var(--raised);
+  }
+}
+
+/* The board scrolls sideways without a bar in the way. */
+.no-bar {
+  scrollbar-width: none;
+}
+.no-bar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Thin scrollbars in the theme's grays where a bar does show (lists, the side panel). */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--hover) transparent;
+}
+
+/* Modal (Peek) in and out. */
+@keyframes peek-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+/* The side panel slides in from the right. */
+@keyframes panel-in {
+  from {
+    opacity: 0.4;
+    transform: translateX(32px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.peek {
+  animation: peek-in 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.panel {
+  animation: panel-in 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.peek-backdrop {
+  animation: fade-in 180ms ease;
+}
+/* The phone's menu slides in from the left; notes at the bottom rise in. */
+@keyframes drawer-in {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.drawer {
+  animation: drawer-in 260ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.toast {
+  animation: toast-in 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .peek,
+  .panel,
+  .peek-backdrop,
+  .drawer,
+  .toast {
+    animation: none;
+  }
+}
+
+/* The search field's own clear button, in the studio's gray. */
+input[type="search"]::-webkit-search-cancel-button {
+  filter: grayscale(1) opacity(0.5);
+}
+
+/* Vida (23/11/2026): a checked habit or mission pops, and its "+10 XP" floats up and fades. */
