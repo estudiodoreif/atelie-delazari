@@ -37,7 +37,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       next.current += 1;
       const id = next.current;
       // Three at most: the oldest goes (its timer finds nothing left to remove).
-      setToasts((list) => [...list.slice(-2), { ...toast, id }]);
+      // Erro de servidor sem mensagem (produção: "Minified React error #441"): troca por uma frase legível.
+      const text = /Minified React error|Server Components render/i.test(toast.text) ? "Não deu para concluir. Tente de novo; se continuar, avise o estúdio." : toast.text;
+      setToasts((list) => [...list.slice(-2), { ...toast, text, id }]);
       schedule(id, toast.action ? STAY_WITH_ACTION_MS : STAY_MS);
     },
     [schedule],

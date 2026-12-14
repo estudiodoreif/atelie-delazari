@@ -11,6 +11,7 @@ import { emitChange } from "@/painel/ui/events";
 import { Campo, Cartao, INPUT, Opcao, TEXTAREA } from "@/painel/ui/campos";
 import { Empty } from "@/painel/ui/ui";
 import { apagarCliente, salvarCliente } from "@/painel/acoes";
+import { conferir, textoDoErro } from "@/painel/aviso";
 import { ORIGENS_CLIENTE } from "@/painel/opcoes";
 import { diaCurto, linkWhatsapp, reais } from "@/painel/formato";
 import type { ClienteLinha, PedidoCard } from "@/painel/types";
@@ -50,12 +51,12 @@ export default function ClienteForm({ inicial, pedidos = [] }: { inicial: Client
   const apagar = async () => {
     if (!window.confirm(`Apagar ${c.nome}? Isso não tem volta.`)) return;
     try {
-      await apagarCliente(c.id);
+      await conferir(apagarCliente(c.id));
       emitChange();
       toast({ text: `${c.nome} apagado` });
       router.push("/painel/clientes");
     } catch (e) {
-      toast({ text: e instanceof Error ? e.message : "Não foi possível apagar.", tone: "error" });
+      toast({ text: textoDoErro(e, "Não foi possível apagar. Tente de novo."), tone: "error" });
     }
   };
 

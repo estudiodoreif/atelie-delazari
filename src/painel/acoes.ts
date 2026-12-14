@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/painel/auth";
+import { aviso } from "@/painel/aviso";
 import { getIndiceBusca, getResumo, pedidoCompleto, produtoLinha } from "@/painel/dados";
 import { soltarPedido } from "@/painel/financas-do-atelie";
 import type { Situacao } from "@/painel/opcoes";
@@ -32,9 +33,9 @@ export async function buscarIndice() {
 export async function enviarFoto(form: FormData) {
   const { payload, opts } = await sessao();
   const arquivo = form.get("arquivo");
-  if (!(arquivo instanceof File) || !arquivo.size) throw new Error("Nenhum arquivo.");
-  if (!arquivo.type.startsWith("image/")) throw new Error("Envie uma imagem (PNG, WebP ou JPG).");
-  if (arquivo.size > 8 * 1024 * 1024) throw new Error("A foto passa de 8 MB.");
+  if (!(arquivo instanceof File) || !arquivo.size) return aviso("Nenhum arquivo.");
+  if (!arquivo.type.startsWith("image/")) return aviso("Envie uma imagem (PNG, WebP ou JPG).");
+  if (arquivo.size > 8 * 1024 * 1024) return aviso("A foto passa de 8 MB.");
   const doc = await payload.create({
     collection: "midia",
     data: { alt: String(form.get("alt") ?? "") },
@@ -119,7 +120,7 @@ export async function salvarCategoria(id: number | null, dados: { nome: string; 
 export async function apagarCategoria(id: number) {
   const { payload, opts } = await sessao();
   const { totalDocs } = await payload.count({ collection: "produtos", where: { categoria: { equals: id } } });
-  if (totalDocs) throw new Error(`Há ${totalDocs} produto(s) nesta categoria. Mude-os de categoria antes.`);
+  if (totalDocs) return aviso(`Há ${totalDocs} produto(s) nesta categoria. Mude-os de categoria antes.`);
   await payload.delete({ collection: "categorias", id, ...opts });
   refazerPainel();
 }
@@ -136,7 +137,7 @@ export async function salvarMadeira(id: number | null, dados: { nome: string; fr
 export async function apagarMadeira(id: number) {
   const { payload, opts } = await sessao();
   const { totalDocs } = await payload.count({ collection: "produtos", where: { madeira: { equals: id } } });
-  if (totalDocs) throw new Error(`Há ${totalDocs} produto(s) nesta madeira. Troque a madeira deles antes.`);
+  if (totalDocs) return aviso(`Há ${totalDocs} produto(s) nesta madeira. Troque a madeira deles ou desative a madeira (tire o "Ativa").`);
   await payload.delete({ collection: "madeiras", id, ...opts });
   refazerPainel();
 }
@@ -226,7 +227,7 @@ export async function salvarCliente(id: number | null, dados: ClienteDados) {
 export async function apagarCliente(id: number) {
   const { payload, opts } = await sessao();
   const { totalDocs } = await payload.count({ collection: "pedidos", where: { cliente: { equals: id } } });
-  if (totalDocs) throw new Error(`${totalDocs} pedido(s) apontam para este cliente. Desative-o em vez de apagar.`);
+  if (totalDocs) return aviso(`${totalDocs} pedido(s) apontam para este cliente. Desative-o em vez de apagar.`);
   await payload.delete({ collection: "clientes", id, ...opts });
   refazerPainel();
 }

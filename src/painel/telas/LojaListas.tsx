@@ -16,6 +16,7 @@ import {
   salvarDepoimento,
   salvarMadeira,
 } from "@/painel/acoes";
+import { conferir, textoDoErro } from "@/painel/aviso";
 import { caixa, interna } from "@/lib/geometria";
 import type { Enquadramento } from "@/lib/loja";
 
@@ -35,7 +36,7 @@ function useSalvar() {
       router.refresh();
       return true;
     } catch (e) {
-      toast({ text: e instanceof Error ? e.message : "Não foi possível salvar.", tone: "error" });
+      toast({ text: textoDoErro(e, "Não foi possível salvar. Tente de novo."), tone: "error" });
       return false;
     } finally {
       setOcupado(false);
@@ -116,7 +117,7 @@ function ItemCategoria({ c, onFim }: { c: Categoria & { novo?: boolean }; onFim?
       () => salvarCategoria(c.novo ? null : c.id, { nome: nome.trim().toUpperCase(), ordem: ordem ?? 0, ativa, ...(foto.id ? { foto: foto.id } : {}) }),
       c.novo ? "Categoria criada" : "Categoria salva",
     ).then((ok) => ok && onFim?.());
-  const apagar = () => window.confirm(`Apagar a categoria ${c.nome}?`) && rodar(() => apagarCategoria(c.id), "Categoria apagada");
+  const apagar = () => window.confirm(`Apagar a categoria ${c.nome}?`) && rodar(() => conferir(apagarCategoria(c.id)), "Categoria apagada");
   return (
     <div className="card grid gap-5 p-5 sm:grid-cols-[200px_minmax(0,1fr)]">
       <CardCategoria nome={nome.toUpperCase()} foto={foto.url} enquadramento={(c.enquadramento as Enquadramento | null) ?? null} />
@@ -168,7 +169,7 @@ function ItemMadeira({ m, onFim }: { m: Madeira & { novo?: boolean }; onFim?: ()
       () => salvarMadeira(m.novo ? null : m.id, { nome: d.nome.trim(), frase: d.frase.trim() || `madeira ${d.nome.trim().toLowerCase()}`, tom: d.tom, descricao: d.descricao, ordem: d.ordem, ativa: d.ativa }),
       m.novo ? "Madeira criada" : "Madeira salva",
     ).then((ok) => ok && onFim?.());
-  const apagar = () => window.confirm(`Apagar a madeira ${m.nome}?`) && rodar(() => apagarMadeira(m.id), "Madeira apagada");
+  const apagar = () => window.confirm(`Apagar a madeira ${m.nome}?`) && rodar(() => conferir(apagarMadeira(m.id)), "Madeira apagada");
   return (
     <div className="card flex flex-col gap-4 p-5">
       <div className="flex items-center gap-4">

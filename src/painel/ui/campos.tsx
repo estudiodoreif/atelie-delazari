@@ -4,6 +4,8 @@ import { useRef, useState, type ReactNode } from "react";
 import Icon from "@/painel/ui/Icon";
 import { useToast } from "@/painel/ui/Toasts";
 import { enviarFoto } from "@/painel/acoes";
+import { conferir, textoDoErro } from "@/painel/aviso";
+import { reduzirParaEnviar } from "@/painel/fotos/reduzir";
 import { centavosParaCampo, paraCentavos } from "@/painel/formato";
 
 // Os campos dos formulários do painel (produto, configurações, madeiras). O studio edita tudo em linhas de
@@ -119,15 +121,17 @@ export function CampoFoto({
   const escolher = async (arquivo: File | undefined) => {
     if (!arquivo) return;
     setEnviando(true);
-    const form = new FormData();
-    form.set("arquivo", arquivo);
-    form.set("alt", alt);
     try {
-      const foto = await enviarFoto(form);
+      // Foto de celular (3 a 12 MB) desce para caber no envio; ver src/painel/fotos/reduzir.ts.
+      const pronta = await reduzirParaEnviar(arquivo);
+      const form = new FormData();
+      form.set("arquivo", pronta);
+      form.set("alt", alt);
+      const foto = await conferir(enviarFoto(form));
       onChange(foto);
       if (transparente && !/png|webp/.test(arquivo.type)) toast({ text: "Essa foto é JPG: o fundo não vai ficar transparente no card." });
     } catch (e) {
-      toast({ text: e instanceof Error ? e.message : "Não foi possível enviar a foto.", tone: "error" });
+      toast({ text: textoDoErro(e, "Não foi possível enviar a foto. Tente de novo."), tone: "error" });
     } finally {
       setEnviando(false);
       if (input.current) input.current.value = "";
