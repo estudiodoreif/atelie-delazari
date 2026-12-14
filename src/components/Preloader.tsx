@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import OrbitaProdutos, { PECAS_DA_ORBITA } from "./OrbitaProdutos";
-import { marcarPronto } from "@/lib/preloader";
+import { marcarPreloaderVisto, marcarPronto, preloaderJaVisto } from "@/lib/preloader";
 
 
 /** As peças do anel precisam estar prontas antes de mostrar o preloader animado. */
@@ -14,6 +14,12 @@ export default function Preloader({ orbita }: { orbita?: string[] }) {
   const encerrado = useRef(false);
 
   useEffect(() => {
+    // Já apareceu neste navegador (ou a navegação veio de outra página do site): entra direto.
+    if (preloaderJaVisto()) {
+      marcarPronto();
+      setOculto(true);
+      return;
+    }
     // Enquanto carrega, o body não rola.
     document.body.style.overflow = "hidden";
 
@@ -30,6 +36,7 @@ export default function Preloader({ orbita }: { orbita?: string[] }) {
     const finalizar = () => {
       if (encerrado.current) return;
       encerrado.current = true;
+      marcarPreloaderVisto();
       setProgresso(100);
       // Deixa o 100% legível por um instante antes de subir.
       setTimeout(() => setSaindo(true), 450);
@@ -77,6 +84,7 @@ export default function Preloader({ orbita }: { orbita?: string[] }) {
       role="status"
       aria-live="polite"
       aria-label={`Carregando ${progresso}%`}
+      data-preloader
       className={`fixed inset-0 z-[100] flex items-center justify-center overflow-hidden bg-white transition-transform duration-[900ms] ease-[cubic-bezier(0.76,0,0.24,1)] ${
         saindo ? "-translate-y-full" : "translate-y-0"
       }`}

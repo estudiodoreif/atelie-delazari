@@ -25,6 +25,8 @@ export type ProdutoVitrine = {
   madeiras: number[];
   /** O preço que vale (promocional, se houver), em centavos; null em "sob consulta". Para ordenar. */
   precoCentavos: number | null;
+  /** A primeira foto de "Mais fotos", que aparece ao passar o mouse no card do catálogo. */
+  fotoExtra: string | null;
 };
 
 export type MadeiraVitrine = { id: number; nome: string; tom: string | null };
@@ -41,6 +43,10 @@ export type ProdutoDetalhe = ProdutoVitrine & {
   madeiraDaFoto: MadeiraVitrine | null;
   outrasMadeiras: MadeiraVitrine[];
   medidas: { rotulo: string; valor: string }[];
+  /** "Torneado", "Entalhado"; nada em "Feito à mão" (já é o padrão). */
+  tecnica: string | null;
+  /** O texto da madeira da foto, do cadastro de madeiras. */
+  sobreMadeira: { nome: string; texto: string } | null;
 };
 
 export type CategoriaVitrine = {
@@ -115,6 +121,9 @@ const preencher = (modelo: string, valores: Record<string, string>) =>
   modelo.replace(/\{(\w+)\}/g, (marca, chave: string) => valores[chave] ?? marca);
 
 const link = (loja: LojaVitrine, texto: string) => `https://wa.me/${loja.whatsapp}?text=${encodeURIComponent(texto)}`;
+
+/** A dúvida sobre uma peça, na página dela: texto fixo, fora das mensagens do painel. */
+export const whatsappDuvida = (loja: LojaVitrine, produto: string) => link(loja, `Olá! Tenho uma dúvida sobre a peça ${produto}.`);
 
 /** O link geral (menu, hero, rodapé) ou, com um produto, o de interesse nele (destaques). */
 export function whatsappLink(loja: LojaVitrine, produto?: string) {

@@ -3,6 +3,8 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { rockwellCondensed, rockwellCondensedLight } from "./fonts";
 import "./globals.css";
 import { enderecoDoSite } from "@/lib/site";
+import TransicaoPersiana from "@/components/TransicaoPersiana";
+import { CHAVE_PRELOADER } from "@/lib/preloader";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -34,9 +36,23 @@ export default function RootLayout({
   return (
     <html
       lang="pt-BR"
+      // O script abaixo marca o html antes da hidratação (preloader já visto).
+      suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} ${rockwellCondensed.variable} ${rockwellCondensedLight.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <head>
+        {/* O preloader aparece uma vez por navegador (15/12/2026): quem já viu entra direto. Roda antes de pintar,
+            para a tela de carregamento nem piscar. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{if(localStorage.getItem("${CHAVE_PRELOADER}"))document.documentElement.dataset.preloaderVisto="1"}catch(e){}`,
+          }}
+        />
+      </head>
+      <body className="min-h-full flex flex-col">
+        <TransicaoPersiana />
+        {children}
+      </body>
     </html>
   );
 }

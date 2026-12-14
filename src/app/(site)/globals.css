@@ -480,3 +480,8 @@ html {
     animation: none;
   }
 }
+
+/* O preloader já visto neste navegador (o script do layout marca o html antes de pintar). */
+html[data-preloader-visto] [data-preloader] {
+  display: none;
+}

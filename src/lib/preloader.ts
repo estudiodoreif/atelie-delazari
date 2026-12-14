@@ -26,3 +26,28 @@ export function aoLiberar(fn: () => void) {
   inscritos.add(fn);
   return () => inscritos.delete(fn);
 }
+
+/** No localStorage: o preloader já apareceu neste navegador. Mudar o valor da chave faz todos verem de novo. */
+export const CHAVE_PRELOADER = "delazari:preloader:v1";
+
+let navegouNoSite = false;
+/** A persiana avisa: a página veio de um link do próprio site, não de uma entrada nova. */
+export function marcarNavegacaoInterna() {
+  navegouNoSite = true;
+}
+
+/** Já viu neste navegador, ou chegou à home vindo de outra página do site: sem preloader. */
+export function preloaderJaVisto() {
+  if (navegouNoSite) return true;
+  try {
+    return Boolean(localStorage.getItem(CHAVE_PRELOADER));
+  } catch {
+    return false;
+  }
+}
+
+export function marcarPreloaderVisto() {
+  try {
+    localStorage.setItem(CHAVE_PRELOADER, "1");
+  } catch {}
+}

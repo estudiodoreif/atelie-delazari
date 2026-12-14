@@ -15,6 +15,7 @@ import {
   type ProdutoVitrine,
   type Vitrine,
 } from "@/lib/loja";
+import { TECNICAS } from "@/painel/opcoes";
 
 // As leituras da home. Pela Local API do Payload (sem HTTP), que ignora as regras de acesso: por isso
 // cada consulta filtra o que está no ar (publicado, ativa, ativo) ela mesma.
@@ -42,6 +43,7 @@ function produtoVitrine(p: Produto): ProdutoVitrine {
     categoria: typeof p.categoria === "object" && p.categoria ? ((p.categoria as Categoria).slug ?? null) : null,
     madeiras: [idDe(p.madeira), ...(p.outrasMadeiras ?? []).map(idDe)].filter((id): id is number => id != null),
     precoCentavos: precoEmCentavos(p),
+    fotoExtra: url((p.galeria ?? [])[0]) || null,
   };
 }
 
@@ -150,5 +152,8 @@ export const getProduto = cache(async (slug: string): Promise<ProdutoDetalhe | n
     madeiraDaFoto: madeiraDe(p.madeira),
     outrasMadeiras: (p.outrasMadeiras ?? []).map(madeiraDe).filter((m): m is MadeiraVitrine => m != null && m.id !== idDe(p.madeira)),
     medidas: medidasDe(p.medidas),
+    tecnica: p.tecnica && p.tecnica !== "feito" ? (TECNICAS.find((t) => t.value === p.tecnica)?.label ?? null) : null,
+    sobreMadeira:
+      typeof p.madeira === "object" && p.madeira?.descricao?.trim() ? { nome: p.madeira.nome, texto: p.madeira.descricao.trim() } : null,
   };
 });

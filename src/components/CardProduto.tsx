@@ -84,3 +84,50 @@ export default function CardProduto({
     </article>
   );
 }
+
+/**
+ * O card da grade do catálogo e das peças relacionadas (15/12/2026): mais limpo que o da home. A foto num fundo
+ * claro (a segunda foto aparece ao passar o mouse), nome, linha e preço; o card inteiro leva à página da peça,
+ * onde fica o botão do WhatsApp.
+ */
+export function CardCatalogo({ produto, className = "" }: { produto: ProdutoVitrine; className?: string }) {
+  const selo = produto.situacao === "pronta" ? null : rotuloDaSituacao(produto.situacao);
+  return (
+    <article className={`group ${className}`}>
+      <Link href={enderecoDaPeca(produto)} className="flex flex-col gap-3 md:gap-4">
+        <div className="relative aspect-[4/5] w-full overflow-hidden rounded-xl bg-[#f3f3f1]">
+          <img
+            src={produto.foto}
+            alt={produto.nome}
+            loading="lazy"
+            decoding="async"
+            className={`absolute inset-0 size-full object-contain p-5 transition-[transform,opacity] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] md:p-8 group-hover:scale-105 ${
+              produto.fotoExtra ? "group-hover:opacity-0" : ""
+            }`}
+          />
+          {produto.fotoExtra ? (
+            <img
+              src={produto.fotoExtra}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              className="absolute inset-0 size-full object-contain p-5 opacity-0 transition-opacity duration-700 md:p-8 group-hover:opacity-100"
+            />
+          ) : null}
+          {selo ? (
+            <span className="absolute top-3 left-3 rounded-full bg-white px-3 py-1 font-condensed-light text-xs tracking-[1px] text-black md:text-sm">
+              {selo.toUpperCase()}
+            </span>
+          ) : null}
+        </div>
+        <div className="flex flex-col gap-1 md:flex-row md:items-start md:justify-between md:gap-4">
+          <div className="flex min-w-0 flex-col gap-0.5">
+            <h3 className="font-condensed text-lg uppercase leading-tight text-black md:text-xl">{produto.nome}</h3>
+            <p className="font-condensed-light text-sm leading-snug text-black/40 md:text-base">{produto.chamada}</p>
+          </div>
+          <p className="shrink-0 whitespace-nowrap font-condensed text-lg text-black md:text-xl">{produto.preco}</p>
+        </div>
+      </Link>
+    </article>
+  );
+}
