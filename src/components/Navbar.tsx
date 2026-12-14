@@ -6,9 +6,11 @@ import { whatsappLink, type LojaVitrine } from "@/lib/loja";
 
 type Item = { label: string; href: string };
 
+// Catálogo (14/12/2026): "CATÁLOGO" abre a página do catálogo; o resto são seções da home (fora dela, o
+// endereço ganha "/" na frente; veja `endereco`). O contato é o rodapé, que toda página tem.
 const LEFT_LINKS: Item[] = [
   { label: "PRODUTOS", href: "#categorias" },
-  { label: "CATÁLOGO", href: "#catalogo" },
+  { label: "CATÁLOGO", href: "/catalogo" },
   { label: "DESTAQUES", href: "#destaques" },
 ];
 
@@ -22,7 +24,7 @@ const RIGHT_LINKS: Item[] = [
 const MENU: Item[] = [
   { label: "PRODUTOS", href: "#categorias" },
   { label: "DESTAQUES", href: "#destaques" },
-  { label: "CATÁLOGO", href: "#catalogo" },
+  { label: "CATÁLOGO", href: "/catalogo" },
   { label: "MONTE SEU KIT", href: "#kit" },
   { label: "GALERIA", href: "#galeria" },
   { label: "SOBRE", href: "#sobre" },
@@ -40,7 +42,8 @@ const social = (loja: LojaVitrine): Item[] =>
 const linkDesktop =
   "link-nav shrink-0 font-condensed-light text-2xl tracking-[2px] text-black";
 
-export default function Navbar({ loja }: { loja: LojaVitrine }) {
+export default function Navbar({ loja, naHome = true }: { loja: LojaVitrine; naHome?: boolean }) {
+  const endereco = (href: string) => (naHome || !href.startsWith("#") || href === "#contato" ? href : `/${href}`);
   const [open, setOpen] = useState(false);
   const cabecalhoRef = useRef<HTMLElement>(null);
 
@@ -79,14 +82,14 @@ export default function Navbar({ loja }: { loja: LojaVitrine }) {
           {/* Desktop: links à esquerda */}
           <nav className="hidden w-[340px] shrink-0 items-center gap-8 whitespace-nowrap lg:flex">
             {LEFT_LINKS.map(({ label, href }) => (
-              <a key={label} href={href} className={linkDesktop}>
+              <a key={label} href={endereco(href)} className={linkDesktop}>
                 {label}
               </a>
             ))}
           </nav>
 
           <a
-            href="#topo"
+            href={naHome ? "#topo" : "/"}
             className="block h-10 w-[35px] shrink-0 lg:h-12 lg:w-[42px]"
             aria-label="Atêlie Delazari"
           >
@@ -100,7 +103,7 @@ export default function Navbar({ loja }: { loja: LojaVitrine }) {
           {/* Desktop: links à direita */}
           <nav className="hidden w-[340px] shrink-0 items-center justify-end gap-8 whitespace-nowrap lg:flex">
             {RIGHT_LINKS.map(({ label, href }) => (
-              <a key={label} href={href} className={linkDesktop}>
+              <a key={label} href={endereco(href)} className={linkDesktop}>
                 {label}
               </a>
             ))}
@@ -156,7 +159,7 @@ export default function Navbar({ loja }: { loja: LojaVitrine }) {
           {MENU.map(({ label, href }, i) => (
             <a
               key={label}
-              href={href}
+              href={endereco(href)}
               onClick={fechar}
               style={{ "--i": i } as React.CSSProperties}
               className="menu-linha w-fit py-1.5 font-condensed-light text-[clamp(2rem,9vw,3rem)] uppercase leading-[1.15] tracking-[-1px] text-black transition-opacity duration-300 hover:opacity-50"
@@ -188,7 +191,7 @@ export default function Navbar({ loja }: { loja: LojaVitrine }) {
             {social(loja).map(({ label, href }) => (
               <a
                 key={label}
-                href={href}
+                href={endereco(href)}
                 target={href.startsWith("http") ? "_blank" : undefined}
                 rel={href.startsWith("http") ? "noopener noreferrer" : undefined}
                 onClick={fechar}

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useRef, useState } from "react";
 import Container from "./ui/Container";
 import { whatsappLink, type LojaVitrine, type ProdutoVitrine } from "@/lib/loja";
@@ -128,9 +129,18 @@ export default function ProdutosEmDestaque({ destaques, loja }: { destaques: Pro
                   </div>
 
                   <div className="flex flex-col gap-3">
-                    <p className="font-condensed text-[28px] leading-none text-black md:text-[32px]">
-                      {produto.preco}
-                    </p>
+                    <div className="flex items-end justify-between gap-3">
+                      <p className="font-condensed text-[28px] leading-none text-black md:text-[32px]">
+                        {produto.preco}
+                      </p>
+                      <Link
+                        href={`/catalogo/${produto.slug}`}
+                        tabIndex={i === indice ? undefined : -1}
+                        className="font-condensed-light text-base tracking-[1px] text-black underline underline-offset-4 hover:opacity-60"
+                      >
+                        VER DETALHES
+                      </Link>
+                    </div>
                     <a
                       href={whatsappLink(loja, produto.nome)}
                       target="_blank"

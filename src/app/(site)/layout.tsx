@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { rockwellCondensed, rockwellCondensedLight } from "./fonts";
 import "./globals.css";
+import { enderecoDoSite } from "@/lib/site";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -14,6 +15,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(enderecoDoSite()),
   title: "Atêlie Delazari",
   description: "Peças únicas, feitas a mão em madeira nobre.",
   // Webapp (12/12/2026): instala como app no celular, com o ícone da loja (public/icones).

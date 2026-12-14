@@ -1,5 +1,5 @@
 import type { Situacao } from "@/painel/opcoes";
-import { SITUACOES, TECNICAS } from "@/painel/opcoes";
+import { ACABAMENTOS, SITUACOES, TECNICAS } from "@/painel/opcoes";
 
 // O que a home recebe do CMS, já no formato das seções, e as regras puras (preço, linha do card,
 // mensagens do WhatsApp). Sem acesso ao banco: roda no servidor e no navegador.
@@ -19,10 +19,33 @@ export type ProdutoVitrine = {
   /** "15 dias", só nas peças sob encomenda. */
   prazo: string | null;
   noKit: boolean;
+  /** Catálogo (14/12/2026): o slug da categoria, para filtrar. */
+  categoria: string | null;
+  /** A madeira da foto e as de "também faço em", para o filtro de madeira. */
+  madeiras: number[];
+  /** O preço que vale (promocional, se houver), em centavos; null em "sob consulta". Para ordenar. */
+  precoCentavos: number | null;
+};
+
+export type MadeiraVitrine = { id: number; nome: string; tom: string | null };
+
+/** A página de uma peça: o card e o resto do cadastro. */
+export type ProdutoDetalhe = ProdutoVitrine & {
+  fotos: { src: string; alt: string }[];
+  descricao: string;
+  cuidados: string;
+  categoriaNome: string | null;
+  /** O preço cheio, riscado, quando há promoção. */
+  precoCheio: string | null;
+  acabamento: string | null;
+  madeiraDaFoto: MadeiraVitrine | null;
+  outrasMadeiras: MadeiraVitrine[];
+  medidas: { rotulo: string; valor: string }[];
 };
 
 export type CategoriaVitrine = {
   id: number;
+  slug: string;
   nome: string;
   foto: string;
   enquadramento: Enquadramento | null;
@@ -53,6 +76,8 @@ export type Vitrine = {
   kit: ProdutoVitrine[];
   categorias: CategoriaVitrine[];
   depoimentos: DepoimentoVitrine[];
+  /** As madeiras de alguma peça no ar, na ordem do painel. */
+  madeiras: MadeiraVitrine[];
 };
 
 /** 7990 → "R$ 79,90"; 128990 → "R$ 1.289,90". Um formatador só, para o card e para a mensagem. */
@@ -71,6 +96,14 @@ export function precoDoCard(p: { preco?: number | null; precoPromocional?: numbe
 export function linhaDoCard(tecnica: string | null | undefined, genero: string | null | undefined, frase: string) {
   const t = TECNICAS.find((x) => x.value === tecnica) ?? TECNICAS[0];
   return `${genero === "a" ? t.a : t.o} ${frase}`.toUpperCase();
+}
+
+export const rotuloDoAcabamento = (valor: string | null | undefined) => ACABAMENTOS.find((a) => a.value === valor)?.label ?? null;
+
+/** O preço que vale, em centavos (o promocional, se houver); null quando é sob consulta. */
+export function precoEmCentavos(p: { preco?: number | null; precoPromocional?: number | null; sobConsulta?: boolean | null }) {
+  if (p.sobConsulta || p.preco == null) return null;
+  return p.precoPromocional ?? p.preco;
 }
 
 export const botaoDaSituacao = (situacao: Situacao) => SITUACOES.find((s) => s.value === situacao)?.botao ?? SITUACOES[0].botao;
